@@ -8,11 +8,12 @@ require("dotenv").config();
 const dbConnection = require("./config/db");
 
 // Import routes
-
+const authRoutes = require("./routes/authRoutes");
 
 
 // Import middleware
-
+const auth = require("./middleware/auth");
+const role = require("./middleware/role");
 
 
 // Create the express app
@@ -24,6 +25,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 app.use(cookieParser());
+
+app.use("/api/auth", authRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({ message: "Welcome to Livestock Data Management System" });
