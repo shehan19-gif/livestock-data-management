@@ -9,6 +9,7 @@ const dbConnection = require("./config/db");
 
 // Import routes
 const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 
 // Import middleware
@@ -26,7 +27,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 app.use(cookieParser());
 
+// Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({ message: "Welcome to Livestock Data Management System" });
