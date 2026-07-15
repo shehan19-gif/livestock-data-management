@@ -1,0 +1,180 @@
+const bcrypt = require("bcryptjs");
+const User = require("../models/User");
+
+// Create user
+const createUser = async (req, res) => {
+    try {
+
+        const { username, password, role } = req.body;
+
+        // Validate input
+        if (!username || !password || !role) {
+            return res.status(400).json({ message: "Username, password and role are required." });
+        }
+
+        // Validate role
+        if (!["Admin", "Technician"].includes(role)) {
+            return res.status(400).json({ message: "Role must be admin or technician." });
+        }
+
+        // Check duplicate username
+        const existingUser = await User.findOne({ username });
+        if (existingUser) {
+            return res.status(409).json({ message: "Username already exists. Please choose a different one." });
+        }
+
+        // Validate password length
+        if (password.length < 6) {
+            return res.status(400).json({ message: "Password must be at least 6 characters." });
+        }
+
+        // Hash password
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        // Create user
+        const user = await User.create({
+            username,
+            password: hashedPassword,
+            role
+        });
+
+        return res.status(201).json({
+            message: "User created successfully.",
+            user: {
+                id: user._id,
+                username: user.username,
+                role: user.role
+            }
+        });
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({ message: "Server error while creating user." });
+
+    }
+};
+
+// Get all users
+const getAllUsers = async (req, res) => {
+    try {
+
+        const users = await User.find().select("-password -refreshToken");
+        return res.status(200).json(users);
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({ message: "Server error while fetching users." });
+
+    }
+};
+
+// Get single user
+const getUserById = async (req, res) => {
+    try {
+
+        const user = await User.findById(req.params.id).select("-password -refreshToken");
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
+        return res.status(200).json(user);
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({ message: "Server error while fetching user." });
+
+    }
+};
+
+// Update user
+const updateUser = async (req, res) => {
+    try {
+
+        const { username, password, role } = req.body;
+
+        const user = await User.findById(req.params.id);
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        // Prevent admin from changing their own role
+        if (req.user.id.toString() === req.params.id && role && role !== user.role) {
+            return res.status(403).json({ message: "You cannot change your own role." });
+        }
+
+        // Check duplicate username
+        if (username && username !== user.username) {
+            const existingUser = await User.findOne({ username });
+            if (existingUser) {
+                return res.status(409).json({ message: "Username already exists." });
+            }
+            user.username = username;
+        }
+
+        // Update role
+        if (role) {
+            if (!["Admin", "Technician"].includes(role)) {
+                return res.status(400).json({ message: "Role must be admin or technician." });
+            }
+            user.role = role;
+        }
+
+        // Update password
+        if (password) {
+            if (password.length < 8) {
+                return res.status(400).json({ message: "Password must be at least 8 characters." });
+            }
+            const salt = await bcrypt.genSalt(10);
+            user.password = await bcrypt.hash(password, salt);
+        }
+
+        await user.save();
+
+        return res.status(200).json({
+            message: "User updated successfully.",
+            user: {
+                id: user._id,
+                username: user.username,
+                role: user.role
+            }
+        });
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({ message: "Server error while updating user." });
+
+    }
+};
+
+// Delete user
+const deleteUser = async (req, res) => {
+    try {
+
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        // Prevent admin from deleting their own account
+        if (req.user.id.toString() === req.params.id) {
+            return res.status(403).json({ message: "You cannot delete your own account." });
+        }
+
+        await user.deleteOne();
+
+        return res.status(200).json({ message: "User deleted successfully." });
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({ message: "Server error while deleting user." });
+
+    }
+};
+
+module.exports = { createUser, getAllUsers, getUserById, updateUser, deleteUser };
