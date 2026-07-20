@@ -1,56 +1,66 @@
 const mongoose = require("mongoose");
 
 const farmSchema = new mongoose.Schema({
+    technicianId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+    
     farmRegNumber: {
         type: String,
         required: true,
-        unique: true
-    },
-
-    technicianNumber: {
-        type: String,
-        required: true
+        unique: true,
+        trim: true
     },
 
     farmerName: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     nicNumber: {
         type: String,
         required: true,
-        unique: true
+        unique: true,
+        trim: true
     },
 
     address: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     telephoneNumber: {
-        type: Number,
-        required: true
+        type: String,
+        required: true,
+        trim: true
     },
 
     district: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
-    divisionalSecretariant: {
+    divisionalSecretariat: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     veterinaryDivision: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     gsDivision: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     animals: {
@@ -71,7 +81,7 @@ const farmSchema = new mongoose.Schema({
                     default: 0
                 }
             },
-            heifer: {
+            heifers: {
                 european: {
                     type: Number,
                     default: 0

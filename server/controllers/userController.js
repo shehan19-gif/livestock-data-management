@@ -100,6 +100,11 @@ const updateUser = async (req, res) => {
             return res.status(404).json({ message: "User not found." });
         }
 
+        console.log(role !== user.role);
+        console.log(req.user.id.toString() === req.params.id);
+        console.log(req.user.id.toString());
+        console.log(req.params.id);
+
         // Prevent admin from changing their own role
         if (req.user.id.toString() === req.params.id && role && role !== user.role) {
             return res.status(403).json({ message: "You cannot change your own role." });
@@ -124,8 +129,8 @@ const updateUser = async (req, res) => {
 
         // Update password
         if (password) {
-            if (password.length < 8) {
-                return res.status(400).json({ message: "Password must be at least 8 characters." });
+            if (password.length < 6) {
+                return res.status(400).json({ message: "Password must be at least 6 characters." });
             }
             const salt = await bcrypt.genSalt(10);
             user.password = await bcrypt.hash(password, salt);

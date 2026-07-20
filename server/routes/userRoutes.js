@@ -14,7 +14,7 @@ const router = express.Router();
 router.post("/create", auth, role("Admin"), createUser);
 router.get("/", auth, role("Admin"), getAllUsers);
 router.get("/:id", auth, role("Admin"), getUserById);
-router.put("/update", auth, role("Admin"), updateUser);
-router.delete("/:id", auth, role("Admin"), deleteUser);
+router.put("/update/:id", auth, role("Admin"), updateUser);
+router.delete("/delete/:id", auth, role("Admin"), deleteUser);
 
 module.exports = router;
