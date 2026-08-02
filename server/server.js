@@ -11,6 +11,8 @@ const dbConnection = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 const farmerRoutes = requiree("./routes/farmerRoutes");
+const animalRoutes = require("./routes/animalRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 
 // Import middleware
@@ -32,6 +34,8 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/farmers", farmerRoutes);
+app.use("/api/animals", animalRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({ message: "Welcome to Livestock Data Management System" });

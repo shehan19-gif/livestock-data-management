@@ -18,6 +18,24 @@ const userSchema = new mongoose.Schema({
         required: true
     },
 
+    email: {
+        type: String,
+        required: true,
+        unique: true,
+        trim: true,
+        lowercase: true
+    },
+
+    passwordResetRequested: {
+        type: Boolean,
+        default: false
+    },
+
+    passwordResetRequestedAt: {
+        type: Date,
+        default: null
+    },
+
     refreshToken: {
         type: String,
         default: null
