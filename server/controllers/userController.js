@@ -5,10 +5,10 @@ const User = require("../models/User");
 const createUser = async (req, res) => {
     try {
 
-        const { username, password, role } = req.body;
+        const { username, password, role, email } = req.body;
 
         // Validate input
-        if (!username || !password || !role) {
+        if (!username || !password || !role || !email) {
             return res.status(400).json({ message: "Username, password and role are required." });
         }
 
@@ -19,8 +19,16 @@ const createUser = async (req, res) => {
 
         // Check duplicate username
         const existingUser = await User.findOne({ username });
+        
         if (existingUser) {
             return res.status(409).json({ message: "Username already exists. Please choose a different one." });
+        }
+
+        // Check duplicate email
+        const existingEmail = await User.findOne({ email });
+
+        if (existingEmail) {
+            return res.status(409).json({ message: "Email already exists." });
         }
 
         // Validate password length
@@ -36,7 +44,8 @@ const createUser = async (req, res) => {
         const user = await User.create({
             username,
             password: hashedPassword,
-            role
+            role,
+            email
         });
 
         return res.status(201).json({
@@ -44,7 +53,8 @@ const createUser = async (req, res) => {
             user: {
                 id: user._id,
                 username: user.username,
-                role: user.role
+                role: user.role,
+                email: user.email
             }
         });
 
@@ -76,6 +86,7 @@ const getUserById = async (req, res) => {
     try {
 
         const user = await User.findById(req.params.id).select("-password -refreshToken");
+        
         if (!user) {
             return res.status(404).json({ message: "User not found." });
         }
@@ -93,17 +104,13 @@ const getUserById = async (req, res) => {
 const updateUser = async (req, res) => {
     try {
 
-        const { username, password, role } = req.body;
+        const { username, password, role, email } = req.body;
 
         const user = await User.findById(req.params.id);
+        
         if (!user) {
             return res.status(404).json({ message: "User not found." });
         }
-
-        console.log(role !== user.role);
-        console.log(req.user.id.toString() === req.params.id);
-        console.log(req.user.id.toString());
-        console.log(req.params.id);
 
         // Prevent admin from changing their own role
         if (req.user.id.toString() === req.params.id && role && role !== user.role) {
@@ -136,6 +143,11 @@ const updateUser = async (req, res) => {
             user.password = await bcrypt.hash(password, salt);
         }
 
+        // Update email
+        if (email) {
+            user.email = email;
+        }
+
         await user.save();
 
         return res.status(200).json({
@@ -143,7 +155,8 @@ const updateUser = async (req, res) => {
             user: {
                 id: user._id,
                 username: user.username,
-                role: user.role
+                role: user.role,
+                email: user.email
             }
         });
 
