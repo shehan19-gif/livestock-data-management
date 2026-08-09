@@ -10,7 +10,7 @@ const dbConnection = require("./config/db");
 // Import routes
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
-const farmerRoutes = requiree("./routes/farmerRoutes");
+const farmerRoutes = require("./routes/farmerRoutes");
 const animalRoutes = require("./routes/animalRoutes");
 const aiRoutes = require("./routes/aiRoutes");
 

@@ -94,7 +94,7 @@ const getAllFarmers = async (req, res) => {
 };
 
 // Get single farmer
-const getFamerById = async (req, res) => {
+const getFarmerById = async (req, res) => {
     try {
 
         const farmer = await Farm.findById(req.params.id).populate("userId", "username role");
