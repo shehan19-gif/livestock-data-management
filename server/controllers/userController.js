@@ -9,7 +9,10 @@ const createUser = async (req, res) => {
 
         // Validate input
         if (!username || !password || !role || !email) {
-            return res.status(400).json({ message: "Username, password and role are required." });
+            return res.status(400).json({
+                success: false,
+                message: "Username, password and role are required."
+            });
         }
 
         // Validate role

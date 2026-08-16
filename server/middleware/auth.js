@@ -11,7 +11,10 @@ const auth = async (req, res, next) => {
 
         // No cookies at all
         if (!accessToken && !refreshToken) {
-            return res.status(401).json({ message: "Not authenticated. Please log in." });
+            return res.status(401).json({
+                success: false,
+                message: "Not authenticated. Please log in."
+            });
         }
 
         // Try access token first
@@ -36,7 +39,10 @@ const auth = async (req, res, next) => {
                     user.refreshToken = null;
                     user.lastActive = null;
                     await user.save();
-                    return res.status(401).json({ message: "Session expired due to inactivity. Please log in again." });
+                    return res.status(401).json({
+                        success: false,
+                        message: "Session expired due to inactivity. Please log in again."
+                    });
                 }
 
                 // Update last active timestamp
@@ -50,7 +56,10 @@ const auth = async (req, res, next) => {
                 
                 // Access token expired
                 if (err.name !== "TokenExpiredError") {
-                    return res.status(401).json({ message: "Invalid token. Please log in again." });
+                    return res.status(401).json({
+                        success: false,
+                        message: "Invalid token. Please log in again."
+                    });
                 }
 
             }
@@ -58,7 +67,10 @@ const auth = async (req, res, next) => {
 
         // Access token expired - try refresh token
         if (!refreshToken) {
-            return res.status(401).json({ message: "Session ended. Please log in again." });
+            return res.status(401).json({
+                success: false,
+                message: "Session ended. Please log in again."
+            });
         }
 
         // Verify refresh token
@@ -72,7 +84,10 @@ const auth = async (req, res, next) => {
 
             res.clearCookie("accessToken");
             res.clearCookie("refreshToken");
-            return res.status(401).json({ message: "Session expired. Please log in again." });
+            return res.status(401).json({
+                success: false,
+                message: "Session expired. Please log in again."
+            });
 
         }
 
@@ -82,7 +97,10 @@ const auth = async (req, res, next) => {
         if (!user || user.refreshToken !== refreshToken) {
             res.clearCookie("accessToken");
             res.clearCookie("refreshToken");
-            return res.status(401).json({ message: "Invalid session. Please log in again." });
+            return res.status(401).json({
+                success: false,
+                message: "Invalid session. Please log in again."
+            });
         }
 
         // Chek inactivity
@@ -96,7 +114,10 @@ const auth = async (req, res, next) => {
             user.refreshToken = null;
             user.lastActive = null;
             await user.save();
-            return res.status(401).json({ message: "Session expired due to inactivity. Please log in again" });
+            return res.status(401).json({
+                success: false,
+                message: "Session expired due to inactivity. Please log in again"
+            });
         }
 
         // Issue new access token
@@ -123,7 +144,10 @@ const auth = async (req, res, next) => {
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error during authentication" });
+        return res.status(500).json({
+            success: false,
+            message: "Server error during authentication"
+        });
 
     }
 };

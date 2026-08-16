@@ -45,19 +45,28 @@ const login = async (req, res) => {
 
         // Validate input
         if (!username || !password) {
-            return res.status(400).json({ message: "Username and password are required." });
+            return res.status(400).json({
+                success: false,
+                message: "Username and password are required."
+            });
         }
 
         // Find user
         const user = await User.findOne({ username });
         if (!user) {
-            return res.status(401).json({ message: "Invalid credentials." });
+            return res.status(401).json({
+                success: false,
+                message: "Invalid credentials."
+            });
         }
 
         // Check password
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
-            return res.status(401).json({ message: "Invalid credentials." });
+            return res.status(401).json({
+                success: false,
+                message: "Invalid credentials."
+            });
         }
 
         // Generate tokens
@@ -72,6 +81,7 @@ const login = async (req, res) => {
         setCookies(res, accessToken, refreshToken);
 
         return res.status(200).json({
+            success: true,
             message: "Login successful.",
             user: { id: user._id, username: user.username, role: user.role }
         });
@@ -79,7 +89,10 @@ const login = async (req, res) => {
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error during login." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error during login."
+        });
 
     }
 };
@@ -98,12 +111,18 @@ const logout = async (req, res) => {
         res.clearCookie("accessToken");
         res.clearCookie("refreshToken");
 
-        return res.status(200).json({ message: "Logged out successfully." });
+        return res.status(200).json({
+            success: true,
+            message: "Logged out successfully."
+        });
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error during logout." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error during logout."
+        });
 
     }
 };
@@ -122,14 +141,20 @@ const forgotPassword = async (req, res) => {
         const officer = await User.findOne({ username });
 
         if (!officer) {
-            return res.status(404).json({ message: "No account found with this username." });
+            return res.status(404).json({
+                success: false,
+                message: "No account found with this username."
+            });
         }
 
         // Find admin to notify
         const admin = await User.findOne({ role: "Admin" });
 
         if (!admin || !admin.email) {
-            return res.status(500).json({ message: "Admin not found. Please contact your system administrator." });
+            return res.status(500).json({
+                success: false,
+                message: "Admin not found. Please contact your system administrator."
+            });
         }
 
         // Mark reset requested
@@ -167,12 +192,18 @@ const forgotPassword = async (req, res) => {
             `
         });
 
-        return res.status(200).json({ message: "Password reset request sent to Admin. Please wait for your new password via email." });
+        return res.status(200).json({
+            success: true,
+            message: "Password reset request sent to Admin. Please wait for your new password via email."
+        });
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error during password reset request." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error during password reset request."
+        });
 
     }
 };
@@ -184,18 +215,27 @@ const resetPasswordByAdmin = async (req, res) => {
         const { userId, newPassword } = req.body;
 
         if (!userId || !newPassword) {
-            return res.status(400).json({ message: "User Id and New Password are required." });
+            return res.status(400).json({
+                success: false,
+                message: "User Id and New Password are required."
+            });
         }
 
         if (newPassword.length < 8) {
-            return res.status(400).json({ message: "Password must be at least 8 characters." });
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 8 characters."
+            });
         }
 
         // Find officer
         const officer = await User.find(userId);
 
         if (!officer) {
-            return res.status(404).json({ message: "User not found." });
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
         }
 
         // Hash new password
@@ -243,12 +283,18 @@ const resetPasswordByAdmin = async (req, res) => {
             `
         });
 
-        return res.status(200).json({ message: `Password reset successfully. New password has been sent to ${officer.email}` });
+        return res.status(200).json({
+            success: true,
+            message: `Password reset successfully. New password has been sent to ${officer.email}`
+        });
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error while resetting password." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error while resetting password."
+        });
 
     }
 };
@@ -260,28 +306,43 @@ const changePassword = async (req, res) => {
         const { currentPassword, newPassword } = req.body;
 
         if (!currentPassword || !newPassword) {
-            return res.status(400).json({ message: "Current password and new password are required." });
+            return res.status(400).json({
+                success: false,
+                message: "Current password and new password are required."
+            });
         }
 
         if (newPassword.length < 8) {
-            return res.status(400).json({ message: "New password must be at least 8 characters." });
+            return res.status(400).json({
+                success: false,
+                message: "New password must be at least 8 characters."
+            });
         }
 
         if (currentPassword === newPassword) {
-            return res.status(400).json({ message: "New password must be different from current password." });
+            return res.status(400).json({
+                success: false,
+                message: "New password must be different from current password."
+            });
         }
 
         const user = await User.findById(req.user.id);
 
         if (!user) {
-            return res.status(404).json({ message: "User not found." });
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
         }
 
         // Verify current password
         const isMatch = await bcrypt.compare(currentPassword, user.password);
 
         if (!isMatch) {
-            return res.status(401).json({ message: "Current password is incorrect." });
+            return res.status(401).json({
+                success: false,
+                message: "Current password is incorrect."
+            });
         }
 
         // Hash and save new password
@@ -302,12 +363,18 @@ const changePassword = async (req, res) => {
             `
         });
 
-        return res.status(200).json({ message: "Password changed successfully." });
+        return res.status(200).json({
+            success: true,
+            message: "Password changed successfully."
+        });
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error while changing password." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error while changing password."
+        });
 
     }
 };
@@ -320,12 +387,18 @@ const getPendingResetRequests = async (req, res) => {
         .select("username email role passwordResetRequestedAt")
         .sort({ passwordResetRequestedAt: -1 });
 
-        return re.status(200).json(requests);
+        return re.status(200).json({
+            success: true,
+            data: requests
+        });
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error while fetching reset requests." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error while fetching reset requests."
+        });
 
     }
 };
