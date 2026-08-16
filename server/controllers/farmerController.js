@@ -31,25 +31,40 @@ const createFarmer = async (req, res) => {
             !gsDivision ||
             !animals
         ) {
-            return res.status(400).json({ message: "All required fields must be filled." });
+            return res.status(400).json({
+                success: false,
+                message: "All required fields must be filled."
+            });
         }
 
         // Validate telephone number format
         const phoneRegex = /^[0-9]{10}$/;
+        
         if (!phoneRegex.test(telephoneNumber)) {
-            return res.status(400).json({ message: "Telephone number must be 10 digits." });
+            return res.status(400).json({
+                success: false,
+                message: "Telephone number must be 10 digits."
+            });
         }
 
         // Check duplicate farm registration number
         const existingFarm = await Farm.findOne({ farmRegNumber });
+        
         if (existingFarm) {
-            return res.status(409).json({ message: "A farmer with this registration number already exists." });
+            return res.status(409).json({
+                success: false,
+                message: "A farmer with this registration number already exists."
+            });
         }
 
         // Check duplicate NIC
         const existingNIC = await Farm.findOne({ nicNumber });
+        
         if (existingNIC) {
-            return res.status(409).json({ message: "A farmer with this NIC already exists." });
+            return res.status(409).json({
+                success: false,
+                message: "A farmer with this NIC already exists."
+            });
         }
 
         // Create farmer
@@ -67,12 +82,19 @@ const createFarmer = async (req, res) => {
             animals: animals || {}
         });
 
-        return res.status(200).json({ message: "Farmer registered successfully.", farmer });
+        return res.status(200).json({
+            success: true,
+            message: "Farmer registered successfully.",
+            data: farmer
+        });
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error while registering farmer." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error while registering farmer."
+        });
 
     }
 };
@@ -83,12 +105,18 @@ const getAllFarmers = async (req, res) => {
 
         const farmers = await Farm.find().populate("userId", "username role").sort({ createdAt: -1 });
 
-        return res.status(200).json(farmers);
+        return res.status(200).json({
+            success: true,
+            data: farmers
+        });
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error while fetching farmers." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error while fetching farmers."
+        });
 
     }
 };
@@ -98,17 +126,27 @@ const getFarmerById = async (req, res) => {
     try {
 
         const farmer = await Farm.findById(req.params.id).populate("userId", "username role");
+        
         if (!farmer) {
-            return res.status(404).json({ message: "Farmer not found." });
+            return res.status(404).json({
+                success: false,
+                message: "Farmer not found."
+            });
         }
 
-        return res.status(200).json(farmer);
+        return res.status(200).json({
+            success: true,
+            data: farmer
+        });
 
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error while fetching farmer." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error while fetching farmer."
+        });
 
     }
 };
@@ -120,7 +158,10 @@ const searchFarmers = async (req, res) => {
         const { query } = req.query;
 
         if (!query) {
-            return res.status(400).json({ message: "Search query is required." });
+            return res.status(400).json({
+                success: false,
+                message: "Search query is required."
+            });
         }
 
         const farmers = await Farm.find({
@@ -134,15 +175,24 @@ const searchFarmers = async (req, res) => {
         }).populate("userId", "username role");
 
         if (farmers.length === 0) {
-            return res.status(404).json({ message: "No farmers found matching the search criteria" });
+            return res.status(404).json({
+                success: false,
+                message: "No farmers found matching the search criteria"
+            });
         }
 
-        return res.status(200).json(farmers);
+        return res.status(200).json({
+            success: true,
+            data: farmers
+        });
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error while searching farmers." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error while searching farmers."
+        });
 
     }
 };
@@ -154,7 +204,10 @@ const updateFarmer = async (req, res) => {
         const farmer = await Farm.findById(req.params.id);
 
         if (!farmer) {
-            return res.status(404).json({ message: "Farmer not found." });
+            return res.status(404).json({
+                success: false,
+                message: "Farmer not found."
+            });
         }
 
         const {
@@ -173,7 +226,10 @@ const updateFarmer = async (req, res) => {
             const phoneRegex = /^[0-9]{10}$/;
 
             if (!phoneRegex.test(telephoneNumber)) {
-                return res.status(400).json({ message: "Telephone number must be 10 digits." });
+                return res.status(400).json({
+                    success: false,
+                    message: "Telephone number must be 10 digits."
+                });
             }
 
         }
@@ -190,12 +246,19 @@ const updateFarmer = async (req, res) => {
 
         await farmer.save();
 
-        return res.status(200).json({ message: "Farmer updated successfully.", farmer });
+        return res.status(200).json({
+            success: true,
+            message: "Farmer updated successfully.",
+            data: farmer
+        });
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error while updating farmer." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error while updating farmer."
+        });
 
     }
 };
@@ -207,17 +270,26 @@ const deleteFarmer = async (req, res) => {
         const farmer = await Farm.findById(req.params.id);
 
         if (!farmer) {
-            return res.status(404).json({ message: "Farmer not found." });
+            return res.status(404).json({
+                success: false,
+                message: "Farmer not found."
+            });
         }
 
         await farmer.deleteOne();
 
-        return res.status(200).json({ message: "Farmer deleted successfully." });
+        return res.status(200).json({
+            success: true,
+            message: "Farmer deleted successfully."
+        });
 
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ message: "Server error while deleting farmer." });
+        return res.status(500).json({
+            success: false,
+            message: "Server error while deleting farmer."
+        });
 
     }
 };
