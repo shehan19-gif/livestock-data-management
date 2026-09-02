@@ -245,7 +245,7 @@ const deleteUser = async (req, res) => {
         await user.deleteOne();
 
         return res.status(200).json({
-            success: false,
+            success: true,
             message: "User deleted successfully."
         });
 
