@@ -7,7 +7,7 @@ const createIssue = async (req, res) => {
     try {
 
         const {
-            farmId,
+            farmerId,
             recordedDate,
             environmentIssue,
             otherIssue,
@@ -16,7 +16,7 @@ const createIssue = async (req, res) => {
 
         // Validate required fields
 
-        if (!farmId || !recordedDate || !environmentIssue || !otherIssue) {
+        if (!farmerId || !recordedDate || !environmentIssue || !otherIssue) {
             return res.status(400).json({
                 success: false,
                 message: "Farm ID, Recorded Date, Environment Issue and Other Issue are required."
@@ -25,9 +25,9 @@ const createIssue = async (req, res) => {
 
         // Check farmer exists
         
-        const farm = await Farm.findById(farmId);
+        const farmer = await Farm.findById(farmerId);
 
-        if (!farm) {
+        if (!farmer) {
             return res.status(404).json({
                 success: false,
                 message: "Please select a registered farmer before recording an issue."
@@ -42,8 +42,8 @@ const createIssue = async (req, res) => {
         }
 
         const issue = await Issue.create({
-            farmId,
-            userId: req.user.id,
+            farmerId,
+            technicianId: req.user.id,
             recordedDate,
             environmentIssue,
             otherIssue,
@@ -73,8 +73,8 @@ const getAllIssues = async (req, res) => {
     try {
 
         const issues = await Issue.find()
-        .populate("farmId", "farmerName farmRegNumber gsDivision")
-        .populate("userId", "username role")
+        .populate("farmerId", "farmerName farmRegNumber gsDivision")
+        .populate("technicianId", "username role")
         .sort({ recordedDate: -1 });
 
         return res.status(200).json({
@@ -98,18 +98,18 @@ const getAllIssues = async (req, res) => {
 const getIssuesByFarmer = async (req, res) => {
     try {
 
-        const farm = await Farm.findById(req.params.farmId);
+        const farmer = await Farm.findById(req.params.farmerId);
 
-        if (!farm) {
+        if (!farmer) {
             return res.status(404).json({
                 success: false,
                 message: "Farmer not found."
             });
         }
 
-        const issues = await Issue.find({ farmId: req.params.farmId })
-        .populate("farmId", "farmerName farmRegNumber gsDivision")
-        .populate("userId", "username role")
+        const issues = await Issue.find({ farmerId: req.params.farmerId })
+        .populate("farmerId", "farmerName farmRegNumber gsDivision")
+        .populate("technicianId", "username role")
         .sort({ recordedDate: -1 });
 
         if (issues.length === 0) {
@@ -141,8 +141,8 @@ const getIssueById = async (req, res) => {
     try {
 
         const issue = await Issue.findById(req.params.id)
-        .populate("farmId", "farmerName farmRegNumber gsDivision")
-        .populate("userId", "username role");
+        .populate("farmerId", "farmerName farmRegNumber gsDivision")
+        .populate("technicianId", "username role");
 
         if (!issue) {
             return res.status(404).json({
@@ -173,7 +173,7 @@ const searchIssues = async (req, res) => {
     try {
 
         const {
-            farmId,
+            farmerId,
             environmentIssue,
             otherIssue,
             startDate,
@@ -182,7 +182,7 @@ const searchIssues = async (req, res) => {
 
         const filter = {};
 
-        if (farmId) filter.farmId = farmId;
+        if (farmerId) filter.farmerId = farmerId;
         if (environmentIssue) filter.environmentIssue = environmentIssue;
         if (otherIssue) filter.otherIssue = otherIssue;
 
@@ -195,8 +195,8 @@ const searchIssues = async (req, res) => {
         }
 
         const issues = await Issue.find(filter)
-        .populate("farmId", "farmerName farmRegNumber gsDivision")
-        .populate("userId", "username role")
+        .populate("farmerId", "farmerName farmRegNumber gsDivision")
+        .populate("technicianId", "username role")
         .sort({ recordedDate: -1 });
 
         if (issues.length === 0) {

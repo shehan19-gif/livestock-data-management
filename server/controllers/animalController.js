@@ -6,7 +6,7 @@ const createAnimal = async (req, res) => {
     try {
 
         const {
-            farmId,
+            farmerId,
             earMark,
             name,
             birthDate,
@@ -17,7 +17,7 @@ const createAnimal = async (req, res) => {
         } = req.body;
 
         // Validate required fields
-        if (!farmId || !earMark || !name || !birthDate || !gender || !category) {
+        if (!farmerId || !earMark || !name || !birthDate || !gender || !category) {
             return res.status(400).json({
                 success: false,
                 message: "Farm Id, ear mark, name, birth date, gender and category are required."
@@ -25,7 +25,7 @@ const createAnimal = async (req, res) => {
         }
 
         // Check farmer exists
-        const farmer = await Farm.findById(farmId);
+        const farmer = await Farm.findById(farmerId);
 
         if (!farmer) {
             return res.status(404).json({
@@ -35,7 +35,7 @@ const createAnimal = async (req, res) => {
         }
 
         // Check duplicate earMark under same farmer
-        const exsisting = await Animal.findOne({ farmId, earMark });
+        const exsisting = await Animal.findOne({ farmerId, earMark });
 
         if (exsisting) {
             return res.status(409).json({
@@ -60,8 +60,8 @@ const createAnimal = async (req, res) => {
         }
 
         const animal = await Animal.create({
-            farmId,
-            userId: req.user.id,
+            farmerId,
+            technicianId: req.user.id,
             earMark,
             name,
             birthDate,
@@ -93,8 +93,8 @@ const getAllAnimals = async (req, res) => {
     try {
 
         const animals = await Animal.find()
-        .populate("farmId", "farmerName farmRegnumber gsDivision")
-        .populate("userId", "username role")
+        .populate("farmerId", "farmerName farmRegnumber gsDivision")
+        .populate("technicianId", "username role")
         .sort({ createdAt: -1 });
 
         return res.status(200).json({
@@ -117,7 +117,7 @@ const getAllAnimals = async (req, res) => {
 const getAnimalsByFarmer = async (req, res) => {
     try {
 
-        const farmer = await Farm.findById(req.params.farmId);
+        const farmer = await Farm.findById(req.params.farmerId);
 
         if (!farmer) {
             return res.status(404).json({
@@ -126,9 +126,9 @@ const getAnimalsByFarmer = async (req, res) => {
             });
         }
 
-        const animals = await Animal.find({ farmId: req.params.farmId })
-        .populate("farmId", "farmerName farmRegNumber")
-        .populate("userId", "username role")
+        const animals = await Animal.find({ farmerId: req.params.farmerId })
+        .populate("farmerId", "farmerName farmRegNumber")
+        .populate("technicianId", "username role")
         .sort({ createdAt: -1 });
 
         return res.status(200).json({
@@ -152,8 +152,8 @@ const getAnimalById = async (req, res) => {
     try {
 
         const animal = await Animal.findById(req.params.id)
-        .populate("farmId", "farmerName farmRegNumber gsDivision")
-        .populate("userId", "username role");
+        .populate("farmerId", "farmerName farmRegNumber gsDivision")
+        .populate("technicianId", "username role");
 
         if (!animal) {
             return res.status(404).json({
@@ -182,12 +182,12 @@ const getAnimalById = async (req, res) => {
 const searchAnimals = async (req, res) => {
     try {
 
-        const { query, category, breed, farmId } = req.query;
+        const { query, category, breed, farmerId } = req.query;
 
         const filter = {};
 
         // Filter by farmer
-        if (farmId) filter.farmId = farmId;
+        if (farmerId) filter.farmerId = farmerId;
 
         // Filter by category
         if (category) filter.category = category;
@@ -204,8 +204,8 @@ const searchAnimals = async (req, res) => {
         }
 
         const animals = await Animal.find(filter)
-        .populate("farmId", "farmerName farmRegNumber gsDivision")
-        .populate("userId", "username role")
+        .populate("farmerId", "farmerName farmRegNumber gsDivision")
+        .populate("technicianId", "username role")
         .sort({ createdAt: -1 });
 
         if (animals.length === 0) {

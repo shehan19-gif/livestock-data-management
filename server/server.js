@@ -13,6 +13,7 @@ const userRoutes = require("./routes/userRoutes");
 const farmerRoutes = require("./routes/farmerRoutes");
 const animalRoutes = require("./routes/animalRoutes");
 const aiRoutes = require("./routes/aiRoutes");
+const issueRoutes = require("./routes/issueRoutes");
 
 
 // Import middleware
@@ -36,6 +37,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/farmers", farmerRoutes);
 app.use("/api/animals", animalRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/issues", issueRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({ message: "Welcome to Livestock Data Management System" });

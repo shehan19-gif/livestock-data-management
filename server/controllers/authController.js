@@ -387,7 +387,7 @@ const getPendingResetRequests = async (req, res) => {
         .select("username email role passwordResetRequestedAt")
         .sort({ passwordResetRequestedAt: -1 });
 
-        return re.status(200).json({
+        return res.status(200).json({
             success: true,
             data: requests
         });

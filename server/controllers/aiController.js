@@ -14,7 +14,7 @@ const createAI = async (req, res) => {
 
         const {
             animalId,
-            farmId,
+            farmerId,
             aiDate,
             aiCertificateNumber,
             numberPungawa,
@@ -23,10 +23,10 @@ const createAI = async (req, res) => {
         } = req.body;
 
         // Validate required fields
-        if (!animalId || !farmId || !aiDate || !aiCertificateNumber) {
+        if (!animalId || !farmerId || !aiDate || !aiCertificateNumber) {
             return res.status(400).json({
                 success: false,
-                message: "Animal ID, Farm ID, AI Date, AI Certificate Number are required."
+                message: "Animal ID, Farmer ID, AI Date, AI Certificate Number are required."
             });
         }
         
@@ -41,7 +41,7 @@ const createAI = async (req, res) => {
         }
 
         // Check animal belongs to the given farmer
-        if (animal.farmId.toString() !== farmId) {
+        if (animal.farmerId.toString() !== farmerId) {
             return res.status(400).json({
                 success: false,
                 message: "Animal does not belong to the selected farmer."
@@ -49,9 +49,9 @@ const createAI = async (req, res) => {
         }
 
         // Check farm exists
-        const farm = await Farm.findById(farmId);
+        const farmer = await Farm.findById(farmerId);
 
-        if (!farm) {
+        if (!farmer) {
             return res.status(404).json({
                 success: false,
                 message: "Farmer not found."
@@ -68,8 +68,8 @@ const createAI = async (req, res) => {
 
         const aiRecord = await AIRegister.create({
             animalId,
-            farmId,
-            userId: req.user.id,
+            farmerId,
+            technicianId: req.user.id,
             aiDate,
             aiCertificateNumber,
             numberPungawa,
@@ -100,8 +100,8 @@ const getAllAI = async (req, res) => {
 
         const aiRecords = await AIRegister.find()
         .populate("animalId", "earMark name category breed")
-        .populate("farmId", "farmerName farmRegNumber")
-        .populate("userId", "username role")
+        .populate("farmerId", "farmerName farmRegNumber")
+        .populate("technicianId", "username role")
         .sort({ aiDate: -1 });
 
         return res.status(200).json({
@@ -135,8 +135,8 @@ const getAIByAnimal = async (req, res) => {
 
         const aiRecords = await AIRegister.find({ animalId: req.params.animalId })
         .populate("animalId", "earMark name category breed")
-        .populate("farmId", "farmerName farmRegNumber")
-        .populate("userId", "username role")
+        .populate("farmerId", "farmerName farmRegNumber")
+        .populate("technicianId", "username role")
         .sort({ aiDate: -1 });
 
         return res.status(200).json({
@@ -161,8 +161,8 @@ const getAIById = async (req, res) => {
 
         const aiRecord = await AIRegister.findById(req.params.id)
         .populate("animalId", "earMark name category breed")
-        .populate("farmId", "farmerName farmRegNumber")
-        .populate("userId", "username role");
+        .populate("farmerId", "farmerName farmRegNumber")
+        .populate("technicianId", "username role");
 
         if (!aiRecord) {
             return res.status(404).json({

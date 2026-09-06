@@ -7,13 +7,13 @@ const aiRegisterSchema = new mongoose.Schema({
         required: true
     },
 
-    farmId: {
+    farmerId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Farm",
         required: true
     },
 
-    userId: {
+    technicianId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
         required: true

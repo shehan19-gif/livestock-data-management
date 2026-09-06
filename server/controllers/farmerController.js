@@ -69,7 +69,7 @@ const createFarmer = async (req, res) => {
 
         // Create farmer
         const farmer = await Farm.create({
-            userId: req.user.id,
+            technicianId: req.user.id,
             farmRegNumber,
             farmerName,
             nicNumber,
@@ -103,7 +103,7 @@ const createFarmer = async (req, res) => {
 const getAllFarmers = async (req, res) => {
     try {
 
-        const farmers = await Farm.find().populate("userId", "username role").sort({ createdAt: -1 });
+        const farmers = await Farm.find().populate("technicianId", "username role").sort({ createdAt: -1 });
 
         return res.status(200).json({
             success: true,
@@ -125,7 +125,7 @@ const getAllFarmers = async (req, res) => {
 const getFarmerById = async (req, res) => {
     try {
 
-        const farmer = await Farm.findById(req.params.id).populate("userId", "username role");
+        const farmer = await Farm.findById(req.params.id).populate("technicianId", "username role");
         
         if (!farmer) {
             return res.status(404).json({
@@ -172,7 +172,7 @@ const searchFarmers = async (req, res) => {
                 { gsDivision: { $regex: query, $options: "i" } },
                 { district: { $regex: query, $options: "i" } }
             ]
-        }).populate("userId", "username role");
+        }).populate("technicianId", "username role");
 
         if (farmers.length === 0) {
             return res.status(404).json({

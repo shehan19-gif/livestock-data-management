@@ -202,7 +202,7 @@ const updateUser = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "User updated successfully.",
-            user: {
+            data: {
                 id: user._id,
                 username: user.username,
                 role: user.role,

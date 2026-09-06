@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const issueSchema = new mongoose.Schema({
-    farmId: {
+    farmerId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Farm",
         required: true
