@@ -1,0 +1,146 @@
+/* ========================================
+   Login Page — Form card styles
+   Fully responsive: Mobile → Tablet → Desktop
+   ======================================== */
+
+.login-page {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.login-card {
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.login-card__icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: var(--space-lg);
+}
+
+/* Logo image — sized to fit the original icon container (40×40) */
+.login-card__logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.login-card__heading {
+  text-align: center;
+  margin-bottom: var(--space-xs);
+}
+
+.login-card__subtext {
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-body);
+  margin-bottom: var(--space-lg);
+}
+
+.login-card__error-banner {
+  margin-bottom: var(--space-md);
+}
+
+.login-card__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.login-card__options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+  gap: var(--space-md);
+}
+
+.login-card__forgot-link {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.login-card__help {
+  text-align: center;
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-lg);
+  line-height: 1.5;
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+
+/* Very Small Mobile (≤399px) */
+@media (max-width: 399px) {
+  .login-page {
+    max-width: 100%;
+  }
+
+  .login-card {
+    padding: var(--space-lg) var(--space-sm);
+    box-shadow: none;
+    border: none;
+  }
+
+  .login-card__heading {
+    font-size: 18px;
+  }
+
+  .login-card__subtext {
+    font-size: 13px;
+  }
+
+  .login-card__options {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+
+  .login-card__help {
+    font-size: 11px;
+  }
+}
+
+/* Mobile (400px–767px) */
+@media (min-width: 400px) and (max-width: 767px) {
+  .login-page {
+    max-width: 100%;
+  }
+
+  .login-card {
+    padding: var(--space-lg) var(--space-md);
+    box-shadow: none;
+    border: none;
+  }
+
+  .login-card__options {
+    flex-wrap: wrap;
+  }
+}
+
+/* Tablet (768px–1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .login-page {
+    max-width: 420px;
+  }
+}
+
+/* Desktop (≥1024px) */
+@media (min-width: 1024px) {
+  .login-page {
+    max-width: 400px;
+  }
+}
+
+/* Large Desktop (≥1440px) */
+@media (min-width: 1440px) {
+  .login-page {
+    max-width: 420px;
+  }
+}

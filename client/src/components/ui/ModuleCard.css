@@ -1,0 +1,89 @@
+.module-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.module-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary);
+}
+
+.module-card:active {
+  transform: translateY(1px);
+}
+
+.module-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.module-card__title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.module-card__description {
+  font-size: var(--fs-body);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* ── Loading skeleton ── */
+.module-card--loading {
+  cursor: default;
+}
+
+.module-card__skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+  animation: module-card-pulse 1.4s ease-in-out infinite;
+}
+
+.module-card__skeleton--icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+}
+
+.module-card__skeleton--title {
+  width: 55%;
+  height: 20px;
+}
+
+.module-card__skeleton--desc {
+  width: 85%;
+  height: 14px;
+}
+
+@keyframes module-card-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}

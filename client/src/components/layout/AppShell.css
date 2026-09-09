@@ -1,0 +1,245 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg, #f3f4f6);
+}
+
+/* ── Top navigation bar ── */
+.app-shell__topbar {
+  background-color: var(--color-navy, #0f172a);
+  color: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.app-shell__topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  min-height: 3.5rem;
+}
+
+.app-shell__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-shell__system-name {
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  white-space: nowrap;
+}
+
+/* ── Hamburger (hidden on larger screens) ── */
+.app-shell__hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.app-shell__hamburger-line {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: #ffffff;
+  border-radius: 2px;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+/* ── Desktop nav ── */
+.app-shell__nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.app-shell__admin-name {
+  font-size: 0.875rem;
+  opacity: 0.9;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.app-shell__logout-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: pointer;
+  transition: background 0.2s;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.app-shell__logout-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ── Mobile overlay ── */
+.app-shell__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 90;
+}
+
+/* ── Mobile slide-out nav ── */
+.app-shell__mobile-nav {
+  position: fixed;
+  top: 3.5rem;
+  left: 0;
+  width: 260px;
+  height: 100vh;
+  background-color: var(--color-navy, #0f172a);
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  gap: 1rem;
+  box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+}
+
+.app-shell__mobile-admin-name {
+  font-size: 1rem;
+  color: #ffffff;
+  opacity: 0.9;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.app-shell__mobile-logout-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.625rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: pointer;
+  transition: background 0.2s;
+  text-align: left;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.app-shell__mobile-logout-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ── Main content ── */
+.app-shell__main {
+  flex: 1;
+  padding: 1.5rem 1rem;
+}
+
+/* ── Responsive ── */
+
+/* Mobile: up to 480px */
+@media (max-width: 480px) {
+  .app-shell__hamburger {
+    display: flex;
+  }
+
+  .app-shell__nav {
+    display: none;
+  }
+
+  .app-shell__system-name {
+    font-size: 0.875rem;
+  }
+
+  .app-shell__main {
+    padding: 1rem 0.75rem;
+  }
+}
+
+/* Large mobile / small tablet: 481px–767px */
+@media (min-width: 481px) and (max-width: 767px) {
+  .app-shell__hamburger {
+    display: flex;
+  }
+
+  .app-shell__nav {
+    display: none;
+  }
+
+  .app-shell__main {
+    padding: 1.25rem 1rem;
+  }
+}
+
+/* Tablet: 768px–1023px */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .app-shell__hamburger {
+    display: none;
+  }
+
+  .app-shell__nav {
+    display: flex;
+  }
+
+  .app-shell__topbar-inner {
+    padding: 0 1.5rem;
+  }
+}
+
+/* Desktop: 1024px–1439px */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .app-shell__hamburger {
+    display: none;
+  }
+
+  .app-shell__nav {
+    display: flex;
+  }
+
+  .app-shell__topbar-inner {
+    padding: 0 2rem;
+  }
+
+  .app-shell__main {
+    padding: 2rem;
+  }
+}
+
+/* Large desktop: 1440px+ */
+@media (min-width: 1440px) {
+  .app-shell__hamburger {
+    display: none;
+  }
+
+  .app-shell__nav {
+    display: flex;
+  }
+
+  .app-shell__topbar-inner {
+    padding: 0 2rem;
+  }
+
+  .app-shell__main {
+    padding: 2.5rem 2rem;
+    display: flex;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,62 @@
+.stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.stat-card__value {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.stat-card__label {
+  font-size: var(--fs-label);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.stat-card__trend {
+  font-size: var(--fs-caption);
+  color: var(--color-success);
+  font-weight: 500;
+}
+
+/* ── Loading skeleton ── */
+.stat-card--loading {
+  gap: var(--space-sm);
+}
+
+.stat-card__skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+  animation: stat-card-pulse 1.4s ease-in-out infinite;
+}
+
+.stat-card__skeleton--value {
+  width: 60%;
+  height: 28px;
+}
+
+.stat-card__skeleton--label {
+  width: 80%;
+  height: 14px;
+}
+
+@keyframes stat-card-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}

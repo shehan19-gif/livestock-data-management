@@ -1,0 +1,76 @@
+.activity-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-item__action {
+  font-size: var(--fs-body);
+  color: var(--color-text-primary);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.activity-item__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.activity-item__actor {
+  font-weight: 500;
+}
+
+.activity-item__separator {
+  opacity: 0.6;
+}
+
+/* ── Loading skeleton ── */
+.activity-item--loading {
+  gap: var(--space-sm);
+}
+
+.activity-item__skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+  animation: activity-item-pulse 1.4s ease-in-out infinite;
+}
+
+.activity-item__skeleton--action {
+  width: 70%;
+  height: 14px;
+}
+
+.activity-item__skeleton--meta {
+  width: 40%;
+  height: 12px;
+}
+
+@keyframes activity-item-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ── Mobile: truncate long action descriptions with ellipsis ── */
+@media (max-width: 767px) {
+  .activity-item__action {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

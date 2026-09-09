@@ -1,0 +1,778 @@
+/* ── Page wrapper ── */
+.register-officer {
+  width: 100%;
+}
+
+.register-officer__container {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* ── Header ── */
+.register-officer__header {
+  margin-bottom: 1.5rem;
+}
+
+.register-officer__heading {
+  font-family: 'Merriweather', 'Georgia', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text, #1a1a2e);
+  margin: 0 0 0.5rem;
+}
+
+.register-officer__subtext {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary, #6b7280);
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── Card ── */
+.register-officer__card {
+  padding: 1.5rem;
+}
+
+/* ── Form grid: single column by default, two columns on larger screens ── */
+.register-officer__form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.register-officer__form-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.register-officer__column-heading {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary, #6b7280);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-border, #d1d5db);
+}
+
+/* ── Role display (read-only) ── */
+.register-officer__role-display {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.register-officer__role-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text, #1a1a2e);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.register-officer__role-value {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.9375rem;
+  color: var(--color-text, #1a1a2e);
+  background-color: var(--color-bg, #f3f4f6);
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 0.5rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 500;
+  min-height: 44px;
+}
+
+/* ── Password row: field + generate button ── */
+.register-officer__password-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.register-officer__password-field-wrapper {
+  flex: 1;
+}
+
+.register-officer__generate-btn {
+  flex-shrink: 0;
+  margin-bottom: 0.375rem;
+  white-space: nowrap;
+}
+
+/* ── Password helper note ── */
+.register-officer__password-note {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary, #6b7280);
+  margin: 0;
+  line-height: 1.5;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── Action row ── */
+.register-officer__actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border, #d1d5db);
+}
+
+/* ── Server error alert ── */
+.register-officer__server-error {
+  margin-bottom: 1rem;
+}
+
+/* ── Success state ── */
+.register-officer__success-alert {
+  margin-bottom: 1.5rem;
+}
+
+.register-officer__success-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.register-officer__success-detail {
+  font-size: 0.9375rem;
+  margin: 0.25rem 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.register-officer__success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   Covering all specified devices:
+   - Galaxy Z Fold 5 (344px), Samsung S8+/51/71 (360px)
+   - iPhone SE (375px), iPhone 12 Pro (390px)
+   - Pixel 7 / S20 Ultra (412px), iPhone XR (414px)
+   - iPhone 14 Pro Max (430px), Surface Duo (540px)
+   - iPad Mini (768px), iPad Air (820px)
+   - Surface Pro 7 (912px), iPad Pro / Nest Hub (1024px)
+   - Nest Hub Max / Asus Zenbook Fold (1280px)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Ultra-small: ≤344px (Galaxy Z Fold 5 folded) ── */
+@media (max-width: 344px) {
+  .register-officer__container {
+    padding: 0;
+  }
+
+  .register-officer__header {
+    margin-bottom: 0.75rem;
+  }
+
+  .register-officer__heading {
+    font-size: 1.125rem;
+  }
+
+  .register-officer__subtext {
+    font-size: 0.8125rem;
+  }
+
+  .register-officer__card {
+    padding: 0.75rem;
+  }
+
+  .register-officer__form-grid {
+    gap: 1rem;
+  }
+
+  .register-officer__form-column {
+    gap: 1rem;
+  }
+
+  .register-officer__password-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .register-officer__generate-btn {
+    align-self: flex-end;
+    margin-bottom: 0;
+  }
+
+  .register-officer__actions {
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .register-officer__actions > * {
+    width: 100%;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: column;
+  }
+
+  .register-officer__success-actions > * {
+    width: 100%;
+  }
+}
+
+/* ── Small phones: 345px–374px (Samsung S8+, Galaxy 51/71) ── */
+@media (min-width: 345px) and (max-width: 374px) {
+  .register-officer__container {
+    padding: 0 0.25rem;
+  }
+
+  .register-officer__header {
+    margin-bottom: 0.875rem;
+  }
+
+  .register-officer__heading {
+    font-size: 1.1875rem;
+  }
+
+  .register-officer__subtext {
+    font-size: 0.8125rem;
+  }
+
+  .register-officer__card {
+    padding: 0.875rem;
+  }
+
+  .register-officer__form-grid {
+    gap: 1.125rem;
+  }
+
+  .register-officer__password-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .register-officer__generate-btn {
+    align-self: flex-end;
+    margin-bottom: 0;
+  }
+
+  .register-officer__actions {
+    flex-direction: column-reverse;
+    gap: 0.625rem;
+    margin-top: 1.25rem;
+  }
+
+  .register-officer__actions > * {
+    width: 100%;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: column;
+  }
+
+  .register-officer__success-actions > * {
+    width: 100%;
+  }
+}
+
+/* ── Standard phones: 375px–389px (iPhone SE) ── */
+@media (min-width: 375px) and (max-width: 389px) {
+  .register-officer__container {
+    padding: 0 0.375rem;
+  }
+
+  .register-officer__header {
+    margin-bottom: 1rem;
+  }
+
+  .register-officer__heading {
+    font-size: 1.25rem;
+  }
+
+  .register-officer__subtext {
+    font-size: 0.875rem;
+  }
+
+  .register-officer__card {
+    padding: 1rem;
+  }
+
+  .register-officer__form-grid {
+    gap: 1.25rem;
+  }
+
+  .register-officer__password-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .register-officer__generate-btn {
+    align-self: flex-end;
+    margin-bottom: 0;
+  }
+
+  .register-officer__actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .register-officer__actions > * {
+    width: 100%;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: column;
+  }
+
+  .register-officer__success-actions > * {
+    width: 100%;
+  }
+}
+
+/* ── Modern phones: 390px–411px (iPhone 12 Pro) ── */
+@media (min-width: 390px) and (max-width: 411px) {
+  .register-officer__container {
+    padding: 0 0.5rem;
+  }
+
+  .register-officer__header {
+    margin-bottom: 1rem;
+  }
+
+  .register-officer__heading {
+    font-size: 1.25rem;
+  }
+
+  .register-officer__subtext {
+    font-size: 0.875rem;
+  }
+
+  .register-officer__card {
+    padding: 1rem;
+  }
+
+  .register-officer__form-grid {
+    gap: 1.25rem;
+  }
+
+  .register-officer__password-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .register-officer__generate-btn {
+    align-self: flex-end;
+    margin-bottom: 0;
+  }
+
+  .register-officer__actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .register-officer__actions > * {
+    width: 100%;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: column;
+  }
+
+  .register-officer__success-actions > * {
+    width: 100%;
+  }
+}
+
+/* ── Large phones: 412px–429px (Pixel 7, S20 Ultra, iPhone XR) ── */
+@media (min-width: 412px) and (max-width: 429px) {
+  .register-officer__container {
+    padding: 0 0.5rem;
+  }
+
+  .register-officer__header {
+    margin-bottom: 1rem;
+  }
+
+  .register-officer__heading {
+    font-size: 1.3125rem;
+  }
+
+  .register-officer__subtext {
+    font-size: 0.875rem;
+  }
+
+  .register-officer__card {
+    padding: 1.125rem;
+  }
+
+  .register-officer__form-grid {
+    gap: 1.25rem;
+  }
+
+  .register-officer__password-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .register-officer__generate-btn {
+    align-self: flex-end;
+    margin-bottom: 0;
+  }
+
+  .register-officer__actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .register-officer__actions > * {
+    width: 100%;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: column;
+  }
+
+  .register-officer__success-actions > * {
+    width: 100%;
+  }
+}
+
+/* ── Max phones: 430px–539px (iPhone 14 Pro Max) ── */
+@media (min-width: 430px) and (max-width: 539px) {
+  .register-officer__container {
+    padding: 0 0.75rem;
+  }
+
+  .register-officer__header {
+    margin-bottom: 1rem;
+  }
+
+  .register-officer__heading {
+    font-size: 1.375rem;
+  }
+
+  .register-officer__subtext {
+    font-size: 0.875rem;
+  }
+
+  .register-officer__card {
+    padding: 1.25rem;
+  }
+
+  .register-officer__form-grid {
+    gap: 1.375rem;
+  }
+
+  .register-officer__password-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .register-officer__generate-btn {
+    align-self: flex-end;
+    margin-bottom: 0;
+  }
+
+  .register-officer__actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .register-officer__actions > * {
+    width: 100%;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: column;
+  }
+
+  .register-officer__success-actions > * {
+    width: 100%;
+  }
+}
+
+/* ── Phablet / Surface Duo: 540px–767px ── */
+@media (min-width: 540px) and (max-width: 767px) {
+  .register-officer__container {
+    padding: 0 1rem;
+  }
+
+  .register-officer__header {
+    margin-bottom: 1.25rem;
+  }
+
+  .register-officer__heading {
+    font-size: 1.375rem;
+  }
+
+  .register-officer__subtext {
+    font-size: 0.9375rem;
+  }
+
+  .register-officer__card {
+    padding: 1.25rem;
+  }
+
+  .register-officer__form-grid {
+    gap: 1.5rem;
+  }
+
+  .register-officer__password-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .register-officer__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .register-officer__actions > * {
+    width: auto;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: row;
+  }
+
+  .register-officer__success-actions > * {
+    width: auto;
+  }
+}
+
+/* ── Tablet small: 768px–819px (iPad Mini) ── */
+@media (min-width: 768px) and (max-width: 819px) {
+  .register-officer__form-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 1.5rem;
+  }
+
+  .register-officer__card {
+    padding: 1.5rem;
+  }
+
+  .register-officer__container {
+    max-width: 720px;
+  }
+
+  .register-officer__password-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .register-officer__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .register-officer__actions > * {
+    width: auto;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: row;
+  }
+
+  .register-officer__success-actions > * {
+    width: auto;
+  }
+}
+
+/* ── Tablet medium: 820px–911px (iPad Air) ── */
+@media (min-width: 820px) and (max-width: 911px) {
+  .register-officer__form-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2rem;
+  }
+
+  .register-officer__card {
+    padding: 1.75rem;
+  }
+
+  .register-officer__container {
+    max-width: 780px;
+  }
+
+  .register-officer__password-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .register-officer__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .register-officer__actions > * {
+    width: auto;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: row;
+  }
+
+  .register-officer__success-actions > * {
+    width: auto;
+  }
+}
+
+/* ── Tablet large: 912px–1023px (Surface Pro 7) ── */
+@media (min-width: 912px) and (max-width: 1023px) {
+  .register-officer__form-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2.25rem;
+  }
+
+  .register-officer__card {
+    padding: 1.75rem;
+  }
+
+  .register-officer__container {
+    max-width: 860px;
+  }
+
+  .register-officer__password-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .register-officer__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .register-officer__actions > * {
+    width: auto;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: row;
+  }
+
+  .register-officer__success-actions > * {
+    width: auto;
+  }
+}
+
+/* ── Desktop small: 1024px–1279px (iPad Pro, Nest Hub) ── */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .register-officer__form-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2.5rem;
+  }
+
+  .register-officer__card {
+    padding: 2rem;
+  }
+
+  .register-officer__container {
+    max-width: 900px;
+  }
+
+  .register-officer__password-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .register-officer__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .register-officer__actions > * {
+    width: auto;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: row;
+  }
+
+  .register-officer__success-actions > * {
+    width: auto;
+  }
+}
+
+/* ── Desktop large: 1280px–1439px (Nest Hub Max, Asus Zenbook Fold) ── */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .register-officer__form-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2.75rem;
+  }
+
+  .register-officer__card {
+    padding: 2rem;
+  }
+
+  .register-officer__container {
+    max-width: 960px;
+  }
+
+  .register-officer__password-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .register-officer__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .register-officer__actions > * {
+    width: auto;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: row;
+  }
+
+  .register-officer__success-actions > * {
+    width: auto;
+  }
+}
+
+/* ── Ultra-wide: 1440px+ ── */
+@media (min-width: 1440px) {
+  .register-officer__form-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 3rem;
+  }
+
+  .register-officer__card {
+    padding: 2rem;
+  }
+
+  .register-officer__container {
+    max-width: 960px;
+  }
+
+  .register-officer__password-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .register-officer__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .register-officer__actions > * {
+    width: auto;
+  }
+
+  .register-officer__success-actions {
+    flex-direction: row;
+  }
+
+  .register-officer__success-actions > * {
+    width: auto;
+  }
+}

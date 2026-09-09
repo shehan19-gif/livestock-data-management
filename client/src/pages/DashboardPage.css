@@ -1,0 +1,211 @@
+/* ── Page wrapper ── */
+.dashboard {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ── Header row ── */
+.dashboard__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.dashboard__heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.dashboard__title {
+  font-size: var(--fs-h1);
+  margin: 0;
+}
+
+.dashboard__date {
+  font-size: var(--fs-body);
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+/* ── Global search (placeholder until wired to a backend search) ── */
+.dashboard__search {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+}
+
+.dashboard__search-input {
+  width: 100%;
+  padding: 12px 14px 12px 40px;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  min-height: 48px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.dashboard__search-input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+}
+
+.dashboard__search-input:hover {
+  border-color: var(--color-text-secondary);
+}
+
+.dashboard__search-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.dashboard__search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+/* ── Error alert ── */
+.dashboard__error {
+  margin-bottom: var(--space-lg);
+}
+
+/* ── Two-pane layout: modules left, results right ── */
+.dashboard__layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.dashboard__sidebar {
+  min-width: 0;
+}
+
+.dashboard__results {
+  min-width: 0;
+}
+
+/* ── Sections ── */
+.dashboard__section {
+  margin-bottom: var(--space-xl);
+}
+
+.dashboard__section-title {
+  font-size: var(--fs-h2);
+  margin: 0 0 var(--space-md);
+}
+
+/* ── Quick stats strip ── */
+.dashboard__stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+/* ── Module grid ── */
+.dashboard__modules {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+/* ── Recent activity panel ── */
+.dashboard__activity-card {
+  padding: var(--space-sm) var(--space-lg);
+}
+
+.dashboard__activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dashboard__empty {
+  color: var(--color-text-secondary);
+  margin: 0;
+  padding: var(--space-md) 0;
+}
+
+/* ══ Responsive tiers ══
+   Compact phone (320–479px): 1 column everywhere (default styles above)
+   Large phone (480–767px):   stats 2 columns
+   Tablet (768–1023px):       stats 2 columns, modules 2 columns
+   Desktop (1024–1365px):     stats 4 columns, modules 3 columns
+   Wide (1366px+):            same as desktop, capped max-width + centered
+*/
+
+/* Large phone / small tablet: 480px–767px */
+@media (min-width: 480px) and (max-width: 767px) {
+  .dashboard__stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Tablet: 768px–1023px */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dashboard__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .dashboard__stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard__modules {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Desktop: 1024px–1365px */
+@media (min-width: 1024px) and (max-width: 1365px) {
+  .dashboard__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .dashboard__layout {
+    grid-template-columns: 320px 1fr;
+  }
+
+  .dashboard__stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .dashboard__modules {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Wide: 1366px+ */
+@media (min-width: 1366px) {
+  .dashboard__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .dashboard__layout {
+    grid-template-columns: 340px 1fr;
+  }
+
+  .dashboard__stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .dashboard__modules {
+    grid-template-columns: 1fr;
+  }
+}
