@@ -207,6 +207,8 @@ const updateAI = async (req, res) => {
             pastBirthHeiferType
         } = req.body;
 
+        const updateAIFields = {};
+
         // Validate pastBirthHeiferType if pastBirthDate provided
         if (pastBirthDate && !pastBirthHeiferType) {
             return res.status(400).json({
@@ -216,18 +218,22 @@ const updateAI = async (req, res) => {
         }
 
         // Update only provided fields
-        if (aiDate) aiRecord.aiDate = aiDate;
-        if (aiCertificateNumber) aiRecord.aiCertificateNumber = aiCertificateNumber;
-        if (numberPungawa) aiRecord.numberPungawa = numberPungawa;
-        if (pastBirthDate) aiRecord.pastBirthDate = pastBirthDate;
-        if (pastBirthHeiferType) aiRecord.pastBirthHeiferType = pastBirthHeiferType;
+        if (aiDate) updateAIFields.aiDate = aiDate;
+        if (aiCertificateNumber) updateAIFields.aiCertificateNumber = aiCertificateNumber;
+        if (numberPungawa) updateAIFields.numberPungawa = numberPungawa;
+        if (pastBirthDate) updateAIFields.pastBirthDate = pastBirthDate;
+        if (pastBirthHeiferType) updateAIFields.pastBirthHeiferType = pastBirthHeiferType;
 
-        await aiRecord.save();
+        const updatedAI = await AIRegister.findByIdAndUpdate(
+            req.params.id,
+            { $set: updateAIFields },
+            { returnDocument: "after", runValidators: true }
+        );
 
         return res.status(200).json({
             success: true,
             message: "AI record update successfully.",
-            data: aiRecord
+            data: updatedAI
         });
 
     } catch (err) {
@@ -389,6 +395,8 @@ const updatePregnancyTest = async (req, res) => {
             });
         }
 
+        const updatePregnancyTestFields = {};
+
         // Check if birth already recorded
         if (req.body.status === "NotPregnanat") {
             const birth = await Birth.findOne({ aiRegisteredId: pregnancyTest.aiRegisteredId });
@@ -401,15 +409,19 @@ const updatePregnancyTest = async (req, res) => {
             }
         }
 
-        if (req.body.testDate) pregnancyTest.testDate = req.body.testDate;
-        if (req.body.status) pregnancyTest.status = req.body.status;
+        if (req.body.testDate) updatePregnancyTestFields.testDate = req.body.testDate;
+        if (req.body.status) updatePregnancyTestFields.status = req.body.status;
 
-        await pregnancyTest.save();
+        const updatedPregnancyTest = await PregnancyTest.findByIdAndUpdate(
+            req.params.id,
+            { $set: updatePregnancyTestFields },
+            { returnDocument: "after", runValidators: true }
+        );
 
         return res.status(200).json({
             success: true,
             message: "Pregnancy test updated successfully.",
-            data: pregnancyTest
+            data: updatedPregnancyTest
         });
 
     } catch (err) {
@@ -553,10 +565,16 @@ const updateBirth = async (req, res) => {
             });
         }
 
-        if (req.body.birthDate) birth.birthDate = req.body.birthDate;
-        if (req.body.heiferType) birth.heiferType = req.body.heiferType;
+        const updateBirthFields = {};
 
-        await birth.save();
+        if (req.body.birthDate) updateBirthFields.birthDate = req.body.birthDate;
+        if (req.body.heiferType) updateBirthFields.heiferType = req.body.heiferType;
+
+        const updatedBirth = await Birth.findByIdAndUpdate(
+            req.params.id,
+            { $set: updateBirthFields },
+            { returnDocument: "after", runValidators: true }
+        );
 
         return res.status(200).json({
             success: true,

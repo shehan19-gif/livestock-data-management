@@ -221,6 +221,8 @@ const updateFarmer = async (req, res) => {
             animals
         } = req.body;
 
+        const updateFarmer = {};
+
         // Validate telephone number
         if (telephoneNumber) {
             const phoneRegex = /^[0-9]{10}$/;
@@ -235,21 +237,25 @@ const updateFarmer = async (req, res) => {
         }
 
         // Update only provided fields
-        if (farmerName) farmer.farmerName = farmerName;
-        if (address) farmer.address = address;
-        if (telephoneNumber) farmer.telephoneNumber = telephoneNumber;
-        if (district) farmer.district = district;
-        if (divisionalSecretariat) farmer.divisionalSecretariat = divisionalSecretariat;
-        if (veterinaryDivision) farmer.veterinaryDivision = veterinaryDivision;
-        if (gsDivision) farmer.gsDivision = gsDivision;
-        if (animals) farmer.animals = animals;
+        if (farmerName) updateFarmer.farmerName = farmerName;
+        if (address) updateFarmer.address = address;
+        if (telephoneNumber) updateFarmer.telephoneNumber = telephoneNumber;
+        if (district) updateFarmer.district = district;
+        if (divisionalSecretariat) updateFarmer.divisionalSecretariat = divisionalSecretariat;
+        if (veterinaryDivision) updateFarmer.veterinaryDivision = veterinaryDivision;
+        if (gsDivision) updateFarmer.gsDivision = gsDivision;
+        if (animals) updateFarmer.animals = animals;
 
-        await farmer.save();
+        const updatedFields = await Farm.findByIdAndUpdate(
+            req.params.id,
+            { $set: updateFarmer },
+            { returnDocument: "after", runValidators: true }
+        );
 
         return res.status(200).json({
             success: true,
             message: "Farmer updated successfully.",
-            data: farmer
+            data: updatedFields
         });
 
     } catch (err) {

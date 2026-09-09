@@ -253,6 +253,8 @@ const updateAnimal = async (req, res) => {
             breedDetail
         } = req.body;
 
+        const updateAnimalFields = {};
+
         // Validate breedDetail if breed is being updated
         if (breed === "Hybrid" && !breedDetail) {
             return res.status(400).json({
@@ -265,22 +267,26 @@ const updateAnimal = async (req, res) => {
             animal.breedDetail = undefined;
         }
 
-        if (name) animal.name = name;
-        if (birthDate) animal.birthDate = birthDate;
-        if (gender) animal.gender = gender;
-        if (category) animal.category = category;
+        if (name) updateAnimalFields.name = name;
+        if (birthDate) updateAnimalFields.birthDate = birthDate;
+        if (gender) updateAnimalFields.gender = gender;
+        if (category) updateAnimalFields.category = category;
 
         if (breed) {
-            animal.breed = breed;
-            animal.breedDetail = breed === "Hybrid" ? breedDetail : undefined;
+            updateAnimalFields.breed = breed;
+            updateAnimalFields.breedDetail = breed === "Hybrid" ? breedDetail : undefined;
         }
 
-        await animal.save();
+        const updatedFields = await Animal.findByIdAndUpdate(
+            req.params.id,
+            { $set: updateAnimalFields },
+            { returnDocument: "after", runValidators: true }
+        );
 
         return res.status(200).json({
             success: true,
             message: "Animal updated successfully.",
-            data: animal
+            data: updatedFields
         });
 
     } catch (err) {

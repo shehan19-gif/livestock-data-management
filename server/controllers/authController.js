@@ -74,8 +74,14 @@ const login = async (req, res) => {
 
         // Save refresh token and save last active
         user.refreshToken = refreshToken;
-        user.lastActive = new Date();
-        await user.save();
+        // user.lastActive = new Date();
+        // await user.save();
+
+        await User.findByIdAndUpdate(
+            user._id,
+            { $set: { lastActive: new Date() } },
+            { timestamps: false }
+        );
 
         // Set cookies
         setCookies(res, accessToken, refreshToken);
@@ -221,15 +227,15 @@ const resetPasswordByAdmin = async (req, res) => {
             });
         }
 
-        if (newPassword.length < 8) {
+        if (newPassword.length < 5) {
             return res.status(400).json({
                 success: false,
-                message: "Password must be at least 8 characters."
+                message: "Password must be at least 6 characters."
             });
         }
 
         // Find officer
-        const officer = await User.find(userId);
+        const officer = await User.findById(userId);
 
         if (!officer) {
             return res.status(404).json({
@@ -312,10 +318,10 @@ const changePassword = async (req, res) => {
             });
         }
 
-        if (newPassword.length < 8) {
+        if (newPassword.length < 5) {
             return res.status(400).json({
                 success: false,
-                message: "New password must be at least 8 characters."
+                message: "New password must be at least 6 characters."
             });
         }
 

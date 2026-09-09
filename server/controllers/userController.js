@@ -139,6 +139,7 @@ const updateUser = async (req, res) => {
     try {
 
         const { username, password, role, email } = req.body;
+        const updateFields = {};
 
         const user = await User.findById(req.params.id);
         
@@ -159,14 +160,17 @@ const updateUser = async (req, res) => {
 
         // Check duplicate username
         if (username && username !== user.username) {
-            const existingUser = await User.findOne({ username });
+            const existingUser = await User.findOne({
+                username,
+                _id: { $ne: req.params.id }
+            });
             if (existingUser) {
                 return res.status(409).json({
                     success: false,
                     message: "Username already exists."
                 });
             }
-            user.username = username;
+            updateFields.username = username;
         }
 
         // Update role
@@ -177,7 +181,7 @@ const updateUser = async (req, res) => {
                     message: "Role must be admin or technician."
                 });
             }
-            user.role = role;
+            updateFields.role = role;
         }
 
         // Update password
@@ -189,25 +193,35 @@ const updateUser = async (req, res) => {
                 });
             }
             const salt = await bcrypt.genSalt(10);
-            user.password = await bcrypt.hash(password, salt);
+            updateFields.password = await bcrypt.hash(password, salt);
         }
 
         // Update email
-        if (email) {
-            user.email = email;
+        if (email && email !== user.email) {
+            const existing = await User.findOne({
+                email,
+                _id: { $ne: req.params.id }
+            });
+
+            if (existing) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Email already exists."
+                });
+            }
+            updateFields.email = email;
         }
 
-        await user.save();
+        const updatedUser = await User.findByIdAndUpdate(
+            req.params.id,
+            { $set: updateFields },
+            { returnDocument: "after", runValidators: true }
+        ).select("-password -refreshToken");
 
         return res.status(200).json({
             success: true,
             message: "User updated successfully.",
-            data: {
-                id: user._id,
-                username: user.username,
-                role: user.role,
-                email: user.email
-            }
+            data: updatedUser
         });
 
     } catch (err) {

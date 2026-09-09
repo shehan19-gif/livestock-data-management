@@ -243,6 +243,8 @@ const updateIssue = async (req, res) => {
             description
         } = req.body;
 
+        const updateIssueFields = {};
+
         const newEnvironmentIssue = environmentIssue || issue.environmentIssue;
         const newOtherIssue = otherIssue || issue.otherIssue;
 
@@ -253,17 +255,21 @@ const updateIssue = async (req, res) => {
             });
         }
 
-        if (recordedDate) issue.recordedDate = recordedDate;
-        if (environmentIssue) issue.environmentIssue = environmentIssue;
-        if (otherIssue) issue.otherIssue = otherIssue;
-        if (description) issue.description = description;
+        if (recordedDate) updateIssueFields.recordedDate = recordedDate;
+        if (environmentIssue) updateIssueFields.environmentIssue = environmentIssue;
+        if (otherIssue) updateIssueFields.otherIssue = otherIssue;
+        if (description) updateIssueFields.description = description;
 
-        await issue.save();
+        const updatedIssue = await Issue.findByIdAndUpdate(
+            req.params.id,
+            { $set: updateIssueFields },
+            { returnDocument: "after", runValidators: true }
+        );
 
         return res.status(200).json({
             success: true,
             message: "Issue updated successfully.",
-            data: issue
+            data: updatedIssue
         });
 
     } catch (err) {
