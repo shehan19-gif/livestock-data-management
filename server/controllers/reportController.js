@@ -173,7 +173,7 @@ const farmerYearlyReport = async (req, res) => {
 // Animal reports
 // ================================
 
-const animalMonthlyReports = async (req, res) => {
+const animalMonthlyReport = async (req, res) => {
     try {
 
         const { format = "pdf", month, year, category, breed } = req.query;
@@ -401,6 +401,341 @@ const aiYearlyReport = async (req, res) => {
 // Pregnancy reports
 // ================================
 
-const pregnancyMonthlyReports = async (req, res) => {
-    
+const pregnancyMonthlyReport = async (req, res) => {
+    try {
+
+        const { format = "pdf", month, year, status } = req.query;
+
+        if (!validateMonthYear(month, year, res)) return;
+
+        const { start, end } = getMonthRange(Number(month), Number(year));
+
+        const filter = { testDate: { $gte: start, $lte: end } };
+        if (status) filter.status = status;
+
+        const records = await PregnancyTest.find(filter)
+                                            .populate("animalId", "earMark name")
+                                            .populate({
+                                                path: "aiRegisteredId",
+                                                populate: { path: "farmId", select: "farmerName farmRegNumber" }
+                                            })
+                                            .sort({ testDate: 1 });
+
+        const title = `Pregnancy Test Report - ${getMonthName(Number(month), Number(year))} ${year}`;
+
+        const headers = [
+            "Test Date", "Status", "Ear Mark",
+            "Animal Name", "AI Date",
+            "Farmer", "Farm Reg. No."
+        ];
+
+        const rows = records.map(p => [
+            formatDate(p.testDate),
+            p.status,
+            p.animalId?.earMark || "-",
+            p.animalId?.name || "-",
+            formatDate(p.aiRegisteredId?.aiDate),
+            p.aiRegisteredId?.farmId?.farmerName || "-",
+            p.aiRegisteredId?.farmId?.farmRegNumber || "-"
+        ]);
+
+        if (format === "excel") return await generateExcel(res, title, headers, rows);
+        return generatePDF(res, title, headers, rows);
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({
+            success: false,
+            message: "Error generating monthly pregnancy report."
+        });
+
+    }
+};
+
+const pregnancyYearlyReport = async (req, res) => {
+    try {
+
+        const { format = "pdf", year, status } = req.query;
+
+        if (!validateYear(year, res)) return;
+
+        const { start, end } = getYearRange(Number(year));
+
+        const filter = { testDate: { $gte: start, $lte: end } };
+        if (status) filter.status = status;
+
+        const records = await PregnancyTest.find(filter)
+                                            .populate("animalId", "earMark name")
+                                            .populate({
+                                                path: "aiRegisteredId",
+                                                populate: { path: "farmId", select: "farmerName farmRegNumber" }
+                                            })
+                                            .sort({ testDate: 1 });
+
+        const title = `Pregnancy Test Report - Year ${year}`;
+
+        const headers = [
+            "Test Date", "Status", "Ear Mark",
+            "Animal Name", "AI Date",
+            "Farmer", "Farm Reg. No."
+        ];
+
+        const rows = records.map(p => [
+            formatDate(p.testDate),
+            p.status,
+            p.animalId?.earMark || "-",
+            p.animalId?.name || "-",
+            formatDate(p.aiRegisteredId?.aiDate),
+            p.aiRegisteredId?.farmId?.farmerName || "-",
+            p.aiRegisteredId?.farmId?.farmRegNumber || "-"
+        ]);
+
+        if (format === "excel") return await generateExcel(res, title, headers, rows);
+        return generatePDF(res, title, headers, rows);
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({
+            success: false,
+            message: "Error generating yearly pregnancy report."
+        });
+
+    }
+};
+
+// ================================
+// Birth reports
+// ================================
+
+const birthMonthlyReport = async (req, res) => {
+    try {
+
+        const { format = "pdf", month, year, heiferType } = req.query;
+
+        if (!validateMonthYear(month, year, res)) return;
+
+        const { start, end } = getMonthRange(Number(month), Number(year));
+
+        const filter = { birthDate: { $gte: start, $lte: end } };
+        if (heiferType) filter.heiferType = heiferType;
+
+        const records = await Birth.find(filter)
+                                    .populate("animalId", "earMark name")
+                                    .populate({
+                                        path: "aiRegisteredId",
+                                        populate: { path: "farmId", select: "farmerName farmRegNumber" }
+                                    })
+                                    .sort({ birthDate: 1 });
+
+        const title = `Birth Records Report - ${getMonthName(Number(month), Number(year))} ${year}`;
+
+        const headers = [
+            "Birth Date", "Heifer Type", "Ear Mark",
+            "Animal Name", "AI Date",
+            "Farmer", "Farm Reg. No."
+        ];
+
+        const rows = records.map(b => [
+            formatDate(b.birthDate),
+            b.heiferType,
+            b.animalId?.earMark || "-",
+            b.animalId?.name || '-',
+            formatDate(b.aiRegisteredId?.aiDate),
+            b.aiRegisteredId?.farmId?.farmerName || '-',
+            b.aiRegisteredId?.farmId?.farmRegNumber || '-',
+        ]);
+
+        if (format === 'excel') return await generateExcel(res, title, headers, rows);
+        return generatePDF(res, title, headers, rows);
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({
+            success: false,
+            message: "Error generating monthly birth report."
+        });
+
+    }
+};
+
+const birthYearlyReport = async (req, res) => {
+    try {
+
+        const { format = "pdf", year, heiferType } = req.query;
+
+        if (!validateYear(year, res)) return;
+
+        const { start, end } = getYearRange(Number(year));
+
+        const filter = { birthDate: { $gte: start, $lte: end } };
+        if (heiferType) filter.heiferType = heiferType;
+
+        const records = await Birth.find(filter)
+                                    .populate("animalId", "earMark name")
+                                    .populate({
+                                        path: "aiRegisteredId",
+                                        populate: { path: "farmId", select: "farmerName farmRegNumber" }
+                                    })
+                                    .sort({ birthDate: 1 });
+
+        const title = `Birth Records Report - Year ${year}`;
+
+        const headers = [
+            "Birth Date", "Heifer Type", "Ear Mark",
+            "Animal Name", "AI Date",
+            "Farmer", "Farm Reg. No."
+        ];
+
+        const rows = records.map(b => [
+            formatDate(b.birthDate),
+            b.heiferType,
+            b.animalId?.earMark || "-",
+            b.animalId?.name || '-',
+            formatDate(b.aiRegisteredId?.aiDate),
+            b.aiRegisteredId?.farmId?.farmerName || '-',
+            b.aiRegisteredId?.farmId?.farmRegNumber || '-',
+        ]);
+
+        if (format === 'excel') return await generateExcel(res, title, headers, rows);
+        return generatePDF(res, title, headers, rows);
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({
+            success: false,
+            message: "Error generating yearly birth report."
+        });
+
+    }
+};
+
+// ================================
+// Issue reports
+// ================================
+
+const issueMonthlyReport = async (req,res) => {
+    try {
+
+        const { format = "pdf", month, year, environmentIssue, otherIssue } = req.query;
+
+        if (!validateMonthYear(month, year, res)) return;
+
+        const { start, end } = getMonthRange(Number(month), Number(year));
+
+        const filter = { recordedDate: { $gte: start, $lte: end } };
+        
+        if (environmentIssue) filter.environmentIssue = environmentIssue;
+        if (otherIssue) filter.otherIssue = otherIssue;
+
+        const records = await Issue.find(filter)
+            .populate("farmId", "farmerName farmRegNumber gsDivision district")
+            .populate("userId", "username")
+            .sort({ recordedDate: 1 });
+
+    const title = `Issue Report - ${getMonthName(Number(month), Number(year))} ${year}`;
+
+    const headers = [
+      "Recorded Date", "Farmer", "Farm Reg. No.",
+      "District", "GS Division",
+      "Environment Issue", "Other Issue",
+      "Description", "Recorded By"
+    ];
+
+    const rows = records.map(i => [
+      formatDate(i.recordedDate),
+      i.farmId?.farmerName || '-',
+      i.farmId?.farmRegNumber || '-',
+      i.farmId?.district || '-',
+      i.farmId?.gsDivision || '-',
+      i.environmentIssue,
+      i.otherIssue,
+      i.description || '-',
+      i.userId?.username || '-',
+    ]);
+
+    if (format === 'excel') return await generateExcel(res, title, headers, rows);
+    return generatePDF(res, title, headers, rows);
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({
+            success: false,
+            message: "Error generating monthly issue report."
+        });
+
+    }
+};
+
+const issueYearlyReport = async (req,res) => {
+    try {
+
+        const { format = "pdf", year, environmentIssue, otherIssue } = req.query;
+
+        if (!validateYear(year, res)) return;
+
+        const { start, end } = getYearRange(Number(year));
+
+        const filter = { recordedDate: { $gte: start, $lte: end } };
+        
+        if (environmentIssue) filter.environmentIssue = environmentIssue;
+        if (otherIssue) filter.otherIssue = otherIssue;
+
+        const records = await Issue.find(filter)
+            .populate("farmId", "farmerName farmRegNumber gsDivision district")
+            .populate("userId", "username")
+            .sort({ recordedDate: 1 });
+
+    const title = `Issue Report - Year ${year}`;
+
+    const headers = [
+      "Recorded Date", "Farmer", "Farm Reg. No.",
+      "District", "GS Division",
+      "Environment Issue", "Other Issue",
+      "Description", "Recorded By"
+    ];
+
+    const rows = records.map(i => [
+      formatDate(i.recordedDate),
+      i.farmId?.farmerName || '-',
+      i.farmId?.farmRegNumber || '-',
+      i.farmId?.district || '-',
+      i.farmId?.gsDivision || '-',
+      i.environmentIssue,
+      i.otherIssue,
+      i.description || '-',
+      i.userId?.username || '-',
+    ]);
+
+    if (format === 'excel') return await generateExcel(res, title, headers, rows);
+    return generatePDF(res, title, headers, rows);
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({
+            success: false,
+            message: "Error generating yearly issue report."
+        });
+
+    }
+};
+
+module.exports = {
+    farmerMonthlyReport,
+    farmerYearlyReport,
+    animalMonthlyReport,
+    animalYearlyReport,
+    aiMonthlyReport,
+    aiYearlyReport,
+    pregnancyMonthlyReport,
+    pregnancyYearlyReport,
+    birthMonthlyReport,
+    birthYearlyReport,
+    issueMonthlyReport,
+    issueYearlyReport,
 };
