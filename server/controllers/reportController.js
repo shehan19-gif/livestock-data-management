@@ -80,7 +80,7 @@ const farmerMonthlyReport = async (req, res) => {
 
         const farmers = await Farm.find({
             createdAt: { $gte: start, $lte: end }
-        }).populate("userId", "username").sort({ createdAt: 1 });
+        }).populate("technicianId", "username").sort({ createdAt: 1 });
 
         const title = `Farmer Registration Report - ${getMonthName(Number(month), Number(year))} ${year}`;
 
@@ -100,8 +100,8 @@ const farmerMonthlyReport = async (req, res) => {
             f.district,
             f.gsDivision,
             f.veterinaryDivision,
-            f.userId?.username || "-",
-            formatDate(createdAt)
+            f.technicianId?.username || "-",
+            formatDate(f.createdAt)
         ]);
 
         if (format === "excel") return await generateExcel(res, title, headers, rows);
@@ -130,7 +130,7 @@ const farmerYearlyReport = async (req, res) => {
 
         const farmers = await Farm.find({
             createdAt: { $gte: start, $lte: end }
-        }).populate("userId", "username").sort({ createdAt: 1 });
+        }).populate("technicianId", "username").sort({ createdAt: 1 });
 
         const title = `Farmer Registration Report - Year ${ year }`;
 
@@ -150,8 +150,8 @@ const farmerYearlyReport = async (req, res) => {
             f.district,
             f.gsDivision,
             f.veterinaryDivision,
-            f.userId?.username || "-",
-            formatDate(createdAt)
+            f.technicianId?.username || "-",
+            formatDate(f.createdAt)
         ]);
 
         if (format === "excel") return await generateExcel(res, title, headers, rows);
@@ -187,8 +187,8 @@ const animalMonthlyReport = async (req, res) => {
         if (breed) filter.breed = breed;
 
         const animals = await Animal.find(filter)
-                                    .populate("farmId", "farmerName farmRegNumber")
-                                    .populate("userId", "username")
+                                    .populate("farmerId", "farmerName farmRegNumber")
+                                    .populate("technicianId", "username")
                                     .sort({ createdAt: 1 });
 
         const title = `Animal Registration Report - ${getMonthName(Number(month), Number(year))} ${year}`;
@@ -208,9 +208,9 @@ const animalMonthlyReport = async (req, res) => {
             a.breed,
             a.breedDetail || "-",
             formatDate(a.birthDate),
-            a.farmId?.farmerName || "-",
-            a.farmId?.farmRegNumber || "-",
-            a.userId?.username || "-",
+            a.farmerId?.farmerName || "-",
+            a.farmerId?.farmRegNumber || "-",
+            a.technicianId?.username || "-",
             formatDate(a.createdAt)
         ]);
 
@@ -243,8 +243,8 @@ const animalYearlyReport = async (req, res) => {
         if (breed) filter.breed = breed;
 
         const animals = await Animal.find(filter)
-                                    .populate("farmId", "farmerName farmRegNumber")
-                                    .populate("userId", "username")
+                                    .populate("farmerId", "farmerName farmRegNumber")
+                                    .populate("technicianId", "username")
                                     .sort({ createdAt: 1 });
 
         const title = `Animal Registration Report - Year ${year}`;
@@ -264,9 +264,9 @@ const animalYearlyReport = async (req, res) => {
             a.breed,
             a.breedDetail || "-",
             formatDate(a.birthDate),
-            a.farmId?.farmerName || "-",
-            a.farmId?.farmRegNumber || "-",
-            a.userId?.username || "-",
+            a.farmerId?.farmerName || "-",
+            a.farmerId?.farmRegNumber || "-",
+            a.technicianId?.username || "-",
             formatDate(a.createdAt)
         ]);
 
@@ -301,14 +301,14 @@ const aiMonthlyReport = async (req, res) => {
             aiDate: { $gte: start, $lte: end }
         })
             .populate("animalId", "earMark name")
-            .populate("farmId", "farmerName farmRegNumber")
-            .populate("userId", "username")
+            .populate("farmerId", "farmerName farmRegNumber")
+            .populate("technicianId", "username")
             .sort({ aiDate: 1 });
 
         const title = `AI Register Report - ${getMonthName(Number(month), Number(year))} ${year}`;
 
         const headers = [
-            "AI Date", "Certificate No.", "Technician No.",
+            "AI Date", "Certificate No.", // "Technician No.",
             "PUNGAWA No.", "Ear Mark", "Animal Name",
             "Farmer", "Farm Reg. No.", "Past Birth Date",
             "Past Heifer Type", "Recorded By"
@@ -317,15 +317,15 @@ const aiMonthlyReport = async (req, res) => {
         const rows = aiRecords.map(ai => [
             formatDate(ai.aiDate),
             ai.aiCertificateNumber,
-            ai.technicianId || "-",
+            // ai.technicianId || "-",
             ai.numberPungawa || "-",
             ai.animalId?.earMark || "-",
             ai.animalId?.name || "-",
-            ai.farmId?.farmerName || "-",
-            ai.farmId?.farmRegNumber || "-",
+            ai.farmerId?.farmerName || "-",
+            ai.farmerId?.farmRegNumber || "-",
             formatDate(ai.pastBirthDate),
             ai.pastBirthHeiferType || "-",
-            ai.userId?.username || "-"
+            ai.technicianId?.username || "-"
         ]);
 
         if (format === "excel") return await generateExcel(res, title, headers, rows);
@@ -355,14 +355,14 @@ const aiYearlyReport = async (req, res) => {
             aiDate: { $gte: start, $lte: end }
         })
             .populate("animalId", "earMark name")
-            .populate("farmId", "farmerName farmRegNumber")
-            .populate("userId", "username")
+            .populate("farmerId", "farmerName farmRegNumber")
+            .populate("technicianId", "username")
             .sort({ aiDate: 1 });
 
         const title = `AI Register Report - Year ${year}`;
 
         const headers = [
-            "AI Date", "Certificate No.", "Technician No.",
+            "AI Date", "Certificate No.", // "Technician No.",
             "PUNGAWA No.", "Ear Mark", "Animal Name",
             "Farmer", "Farm Reg. No.", "Past Birth Date",
             "Past Heifer Type", "Recorded By"
@@ -371,15 +371,15 @@ const aiYearlyReport = async (req, res) => {
         const rows = aiRecords.map(ai => [
             formatDate(ai.aiDate),
             ai.aiCertificateNumber,
-            ai.technicianId || "-",
+            // ai.technicianId || "-",
             ai.numberPungawa || "-",
             ai.animalId?.earMark || "-",
             ai.animalId?.name || "-",
-            ai.farmId?.farmerName || "-",
-            ai.farmId?.farmRegNumber || "-",
+            ai.farmerId?.farmerName || "-",
+            ai.farmerId?.farmRegNumber || "-",
             formatDate(ai.pastBirthDate),
             ai.pastBirthHeiferType || "-",
-            ai.userId?.username || "-"
+            ai.technicianId?.username || "-"
         ]);
 
         if (format === "excel") return await generateExcel(res, title, headers, rows);
@@ -417,7 +417,7 @@ const pregnancyMonthlyReport = async (req, res) => {
                                             .populate("animalId", "earMark name")
                                             .populate({
                                                 path: "aiRegisteredId",
-                                                populate: { path: "farmId", select: "farmerName farmRegNumber" }
+                                                populate: { path: "farmerId", select: "farmerName farmRegNumber" }
                                             })
                                             .sort({ testDate: 1 });
 
@@ -435,8 +435,8 @@ const pregnancyMonthlyReport = async (req, res) => {
             p.animalId?.earMark || "-",
             p.animalId?.name || "-",
             formatDate(p.aiRegisteredId?.aiDate),
-            p.aiRegisteredId?.farmId?.farmerName || "-",
-            p.aiRegisteredId?.farmId?.farmRegNumber || "-"
+            p.aiRegisteredId?.farmerId?.farmerName || "-",
+            p.aiRegisteredId?.farmerId?.farmRegNumber || "-"
         ]);
 
         if (format === "excel") return await generateExcel(res, title, headers, rows);
@@ -469,7 +469,7 @@ const pregnancyYearlyReport = async (req, res) => {
                                             .populate("animalId", "earMark name")
                                             .populate({
                                                 path: "aiRegisteredId",
-                                                populate: { path: "farmId", select: "farmerName farmRegNumber" }
+                                                populate: { path: "farmerId", select: "farmerName farmRegNumber" }
                                             })
                                             .sort({ testDate: 1 });
 
@@ -487,8 +487,8 @@ const pregnancyYearlyReport = async (req, res) => {
             p.animalId?.earMark || "-",
             p.animalId?.name || "-",
             formatDate(p.aiRegisteredId?.aiDate),
-            p.aiRegisteredId?.farmId?.farmerName || "-",
-            p.aiRegisteredId?.farmId?.farmRegNumber || "-"
+            p.aiRegisteredId?.farmerId?.farmerName || "-",
+            p.aiRegisteredId?.farmerId?.farmRegNumber || "-"
         ]);
 
         if (format === "excel") return await generateExcel(res, title, headers, rows);
@@ -525,7 +525,7 @@ const birthMonthlyReport = async (req, res) => {
                                     .populate("animalId", "earMark name")
                                     .populate({
                                         path: "aiRegisteredId",
-                                        populate: { path: "farmId", select: "farmerName farmRegNumber" }
+                                        populate: { path: "farmerId", select: "farmerName farmRegNumber" }
                                     })
                                     .sort({ birthDate: 1 });
 
@@ -543,8 +543,8 @@ const birthMonthlyReport = async (req, res) => {
             b.animalId?.earMark || "-",
             b.animalId?.name || '-',
             formatDate(b.aiRegisteredId?.aiDate),
-            b.aiRegisteredId?.farmId?.farmerName || '-',
-            b.aiRegisteredId?.farmId?.farmRegNumber || '-',
+            b.aiRegisteredId?.farmerId?.farmerName || '-',
+            b.aiRegisteredId?.farmerId?.farmRegNumber || '-',
         ]);
 
         if (format === 'excel') return await generateExcel(res, title, headers, rows);
@@ -577,7 +577,7 @@ const birthYearlyReport = async (req, res) => {
                                     .populate("animalId", "earMark name")
                                     .populate({
                                         path: "aiRegisteredId",
-                                        populate: { path: "farmId", select: "farmerName farmRegNumber" }
+                                        populate: { path: "farmerId", select: "farmerName farmRegNumber" }
                                     })
                                     .sort({ birthDate: 1 });
 
@@ -595,8 +595,8 @@ const birthYearlyReport = async (req, res) => {
             b.animalId?.earMark || "-",
             b.animalId?.name || '-',
             formatDate(b.aiRegisteredId?.aiDate),
-            b.aiRegisteredId?.farmId?.farmerName || '-',
-            b.aiRegisteredId?.farmId?.farmRegNumber || '-',
+            b.aiRegisteredId?.farmerId?.farmerName || '-',
+            b.aiRegisteredId?.farmerId?.farmRegNumber || '-',
         ]);
 
         if (format === 'excel') return await generateExcel(res, title, headers, rows);
@@ -632,8 +632,8 @@ const issueMonthlyReport = async (req,res) => {
         if (otherIssue) filter.otherIssue = otherIssue;
 
         const records = await Issue.find(filter)
-            .populate("farmId", "farmerName farmRegNumber gsDivision district")
-            .populate("userId", "username")
+            .populate("farmerId", "farmerName farmRegNumber gsDivision district")
+            .populate("technicianId", "username")
             .sort({ recordedDate: 1 });
 
     const title = `Issue Report - ${getMonthName(Number(month), Number(year))} ${year}`;
@@ -647,14 +647,14 @@ const issueMonthlyReport = async (req,res) => {
 
     const rows = records.map(i => [
       formatDate(i.recordedDate),
-      i.farmId?.farmerName || '-',
-      i.farmId?.farmRegNumber || '-',
-      i.farmId?.district || '-',
-      i.farmId?.gsDivision || '-',
+      i.farmerId?.farmerName || '-',
+      i.farmerId?.farmRegNumber || '-',
+      i.farmerId?.district || '-',
+      i.farmerId?.gsDivision || '-',
       i.environmentIssue,
       i.otherIssue,
       i.description || '-',
-      i.userId?.username || '-',
+      i.technicianId?.username || '-',
     ]);
 
     if (format === 'excel') return await generateExcel(res, title, headers, rows);
@@ -686,8 +686,8 @@ const issueYearlyReport = async (req,res) => {
         if (otherIssue) filter.otherIssue = otherIssue;
 
         const records = await Issue.find(filter)
-            .populate("farmId", "farmerName farmRegNumber gsDivision district")
-            .populate("userId", "username")
+            .populate("farmerId", "farmerName farmRegNumber gsDivision district")
+            .populate("technicianId", "username")
             .sort({ recordedDate: 1 });
 
     const title = `Issue Report - Year ${year}`;
@@ -701,14 +701,14 @@ const issueYearlyReport = async (req,res) => {
 
     const rows = records.map(i => [
       formatDate(i.recordedDate),
-      i.farmId?.farmerName || '-',
-      i.farmId?.farmRegNumber || '-',
-      i.farmId?.district || '-',
-      i.farmId?.gsDivision || '-',
+      i.farmerId?.farmerName || '-',
+      i.farmerId?.farmRegNumber || '-',
+      i.farmerId?.district || '-',
+      i.farmerId?.gsDivision || '-',
       i.environmentIssue,
       i.otherIssue,
       i.description || '-',
-      i.userId?.username || '-',
+      i.technicianId?.username || '-',
     ]);
 
     if (format === 'excel') return await generateExcel(res, title, headers, rows);

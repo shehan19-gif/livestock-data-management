@@ -142,7 +142,7 @@ const generatePDF = (res, title, headers, rows) => {
             .rect(startX, currentY, pageWidth, 18)
             .strokeColor("#E0E0E0")
             .lineWidth(0.3)
-            stroke();
+            .stroke();
 
         currentY += 19;
     });
