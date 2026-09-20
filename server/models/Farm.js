@@ -1,5 +1,32 @@
 const mongoose = require("mongoose");
 
+const breedCounts = {
+    european: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+
+    indian: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+
+    local: {
+        type: Number,
+        default: 0,
+        min: 0
+    }
+};
+
+const categoryCounts = {
+    milking: breedCounts,
+    heifers: breedCounts,
+    calf: breedCounts,
+    male: breedCounts
+};
+
 const farmSchema = new mongoose.Schema({
     technicianId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -64,72 +91,8 @@ const farmSchema = new mongoose.Schema({
     },
 
     animals: {
-        cows: {
-            milking: {
-                european: {
-                    type: Number,
-                    default: 0
-                },
-
-                indian: {
-                    type: Number,
-                    default: 0
-                },
-
-                local: {
-                    type: Number,
-                    default: 0
-                }
-            },
-            heifers: {
-                european: {
-                    type: Number,
-                    default: 0
-                },
-
-                indian: {
-                    type: Number,
-                    default: 0
-                },
-
-                local: {
-                    type: Number,
-                    default: 0
-                }
-            },
-            calf: {
-                european: {
-                    type: Number,
-                    default: 0
-                },
-
-                indian: {
-                    type: Number,
-                    default: 0
-                },
-
-                local: {
-                    type: Number,
-                    default: 0
-                }
-            },
-            male: {
-                european: {
-                    type: Number,
-                    default: 0
-                },
-
-                indian: {
-                    type: Number,
-                    default: 0
-                },
-
-                local: {
-                    type: Number,
-                    default: 0
-                }
-            }
-        }
+        cows: categoryCounts,
+        buffalos: categoryCounts
     }
 }, { timestamps: true });
 

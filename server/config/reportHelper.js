@@ -214,7 +214,7 @@ const generateExcel = async (res, title, headers, rows) => {
     dateCell.font = { size: 9, italic: true, color: { argb: "#FF666666" } };
     dateCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "#FFF0F4F8" } };
     dateCell.alignment = { horizontal: "center" };
-    dateCell.getRow(3).height = 16;
+    worksheet.getRow(3).height = 16;
 
     // Blank spacer row
 
