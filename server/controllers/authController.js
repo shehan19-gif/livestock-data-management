@@ -171,7 +171,8 @@ const forgotPassword = async (req, res) => {
 
         // Send email to admin
         await sendEmail({
-            to: admin.email,
+            // to: admin.email,
+            to: "livestockdmshaliela@gmail.com",
             subject: "Password Reset Request - Livestock Data Management System",
             html: `
                 <h3>Password Reset Request</h3>
