@@ -1,0 +1,377 @@
+/* ── Page wrapper ── */
+.user-management {
+  width: 100%;
+}
+
+.user-management__container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ── Header row ── */
+.user-management__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.user-management__heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.user-management__heading {
+  font-size: var(--fs-h1);
+  margin: 0;
+}
+
+.user-management__subtext {
+  font-size: var(--fs-body);
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.user-management__add-btn {
+  align-self: flex-start;
+}
+
+/* ── Notifications ── */
+.user-management__notice {
+  margin-bottom: var(--space-md);
+}
+
+/* ── List card ── */
+.user-management__card {
+  padding: var(--space-sm) var(--space-lg) var(--space-lg);
+}
+
+.user-management__status {
+  margin: 0;
+  padding: var(--space-lg) 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-body);
+}
+
+/* Horizontal scroll guard for the table between the card and the tablet tier. */
+.user-management__table-scroll {
+  overflow-x: auto;
+}
+
+/* ── Accounts table ── */
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.users-table thead th,
+.users-table tbody th,
+.users-table tbody td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.users-table thead th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.users-table tbody tr:last-child th,
+.users-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.users-table__username-cell {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  min-width: 8rem;
+}
+
+.users-table__username-link {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.users-table__cell {
+  color: var(--color-text-primary);
+  min-width: 6rem;
+}
+
+.users-table__actions-head {
+  text-align: right;
+}
+
+.users-table__actions-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-md);
+  white-space: nowrap;
+}
+
+.users-table__view-link {
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+/* Destructive text action — same error treatment as the detail page's button,
+   in a compact form suitable for a table row. */
+.users-table__delete {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--color-error);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.users-table__delete:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.users-table__delete--disabled {
+  color: var(--color-text-secondary);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Role badge ── */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.role-badge--admin {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.role-badge--technician {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+
+/* ── Inline delete confirmation row ── */
+.users-table__confirm-cell {
+  padding: var(--space-sm) 0 var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ── Monthly summary ── */
+.user-management__summary {
+  margin-top: var(--space-xl);
+}
+
+.user-management__summary-title {
+  font-size: var(--fs-h2);
+  margin: 0 0 var(--space-md);
+}
+
+.user-management__summary-card {
+  padding: var(--space-sm) var(--space-lg);
+}
+
+.user-management__summary-empty {
+  margin: 0;
+  padding: var(--space-md) 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-body);
+}
+
+.user-management__summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.user-management__summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.user-management__summary-item:last-child {
+  border-bottom: none;
+}
+
+.user-management__summary-month {
+  font-size: var(--fs-body);
+  color: var(--color-text-primary);
+}
+
+.user-management__summary-count {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   Same tier system as DashboardPage / FarmRegistrationPage:
+   - Compact phone 320–479px → stacked cards
+   - Large phone    480–767px → stacked cards
+   - Tablet         768–1023px→ table
+   - Desktop        1024–1365px→ table (content capped)
+   - Wide           1366px+    → table (content capped)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Compact phones: ≤479px ── */
+@media (max-width: 479px) {
+  .user-management__container {
+    padding: 0 var(--space-sm);
+  }
+
+  .user-management__heading {
+    font-size: 1.25rem;
+  }
+
+  .user-management__add-btn {
+    width: 100%;
+  }
+
+  .user-management__card {
+    padding: var(--space-md) var(--space-md) var(--space-lg);
+  }
+
+  .user-management__summary-card {
+    padding: var(--space-xs) var(--space-md);
+  }
+}
+
+/* ── Large phones: 480px–767px ── */
+@media (min-width: 480px) and (max-width: 767px) {
+  .user-management__container {
+    padding: 0 var(--space-md);
+  }
+
+  .user-management__heading {
+    font-size: 1.375rem;
+  }
+}
+
+/* ── Phones: ≤767px — table becomes stacked account cards (no horizontal
+   scroll, no duplicate markup). Mirrors the FarmRegistrationPage matrix
+   conversion. ── */
+@media (max-width: 767px) {
+  .user-management__table-scroll {
+    overflow: visible;
+  }
+
+  .users-table {
+    display: block;
+    width: 100%;
+  }
+
+  .users-table thead {
+    display: none;
+  }
+
+  .users-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .users-table__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+    padding: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .users-table__row:last-child {
+    margin-bottom: 0;
+  }
+
+  .users-table thead th,
+  .users-table tbody th,
+  .users-table tbody td {
+    border-bottom: none;
+    padding: 0;
+    text-align: left;
+  }
+
+  /* Username is the card title — no label prefix. */
+  .users-table__username-cell {
+    font-size: 1.0625rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* Every other labelled cell shows its column name via data-label. */
+  .users-table__cell {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+    font-size: var(--fs-body);
+  }
+
+  .users-table__cell::before {
+    content: attr(data-label);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .users-table__actions-cell {
+    justify-content: flex-start;
+    gap: var(--space-lg);
+    padding-top: 0.625rem;
+    margin-top: 0.25rem;
+    border-top: 1px dashed var(--color-border);
+  }
+
+  .users-table__confirm-row {
+    display: block;
+  }
+
+  .users-table__confirm-cell {
+    display: block;
+    padding: 0 0 var(--space-md);
+    border-bottom: none;
+  }
+}
+
+/* ── Tablet and up: real table ──
+   Wide screens (1366px+) need nothing extra — .user-management__container is
+   already capped at 1200px so the table never stretches edge-to-edge. */
+@media (min-width: 768px) {
+  .user-management__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+

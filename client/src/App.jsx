@@ -1,13 +1,20 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import LoginPage from './pages/LoginPage';
-import RegisterOfficerPage from './pages/admin/RegisterOfficerPage';
-import AppShell from './components/layout/AppShell';
-import AuthLayout from './components/layout/AuthLayout';
-import DashboardPage from './pages/DashboardPage';
-import './theme.css';
+import React from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import LoginPage from "./pages/LoginPage";
+import RegisterOfficerPage from "./pages/admin/RegisterOfficerPage";
+import UserManagementPage from "./pages/admin/UserManagementPage";
+import UserDetailPage from "./pages/admin/UserDetailPage";
+import AppShell from "./components/layout/AppShell";
+import AuthLayout from "./components/layout/AuthLayout";
+import DashboardPage from "./pages/DashboardPage";
+import FarmRegistrationPage from "./pages/FarmRegistrationPage";
+import AnimalRegistrationPage from "./pages/AnimalRegistrationPage";
+import AIActivityPage from "./pages/AIActivityPage";
+import * as authApi from "./api/authApi";
+import "./theme.css";
 
-const API_BASE_URL = 'https://livestock-data-management.vercel.app';
+// Role names returned by the backend are `'Admin'` and `'Technician'` —
+// exact, case-sensitive. All role checks must use those values.
 
 // Protected route component for authenticated users
 function ProtectedRoute({ children, user }) {
@@ -22,7 +29,7 @@ function AdminRoute({ children, user }) {
   if (!user) {
     return <Navigate to="/login" replace />;
   }
-  if (user.role !== 'admin') {
+  if (user.role !== "Admin") {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
@@ -36,27 +43,69 @@ function AdminLayout({ children, user, onLogout }) {
   );
 }
 
+// Shared by login and session restore
+const toSessionUser = (userData) => ({
+  id: userData.id,
+  username: userData.username,
+  name: userData.name || userData.username || "User",
+  role: userData.role,
+  employeeId:
+    userData.employeeId || userData.employeeID || userData.username || "",
+});
+
 export default function App() {
+  // In-memory session only. The API sets httpOnly cookies on login, but it has
+  // no "get current user" / "me" endpoint, so this state cannot be rebuilt
+  // after a page refresh — the user has to sign in again. (Tracked separately;
+  // do not paper over it by persisting the role in localStorage.)
   const [user, setUser] = React.useState(null);
+  const [authLoading, setAuthLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const data = await authApi.getMe();
+
+        if (!cancelled && data?.user) setUser(toSessionUser(data.user));
+      } catch {
+        if (cancelled) return;
+
+        if (err.status !== 401) {
+          console.error("Session check failed: ", err);
+        }
+      } finally {
+        if (!cancelled) setAuthLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled: true;
+    };
+  }, []);
 
   const handleLogin = (userData) => {
-    setUser({
-      id: userData.id,
-      username: userData.username,
-      name: userData.name || userData.username || 'User',
-      role: (userData.role || 'officer').toLowerCase(),
-    });
+    setUser(toSessionUser(userData));
   };
 
   const handleLogout = async () => {
     try {
-      await fetch(`${API_BASE_URL}/api/auth/logout`, { method: 'POST' });
+      // Clears the httpOnly cookies server-side. Session cookies are managed by
+      // the browser, so there is no token to delete on the client.
+      await authApi.logout();
     } catch (err) {
-      // Best-effort server logout — clear the local session regardless
+      // Best-effort server logout — clear the local session regardless so a
+      // failed or timed-out request never traps the user on a page.
+      console.error("Logout request failed:", err);
     } finally {
       setUser(null);
     }
   };
+
+  if (authLoading) {
+    return <div style={{ padding: 40, textAlign: "center" }}>Loading ...</div>;
+  }
 
   return (
     <BrowserRouter>
@@ -76,12 +125,41 @@ export default function App() {
         />
 
         {/* Protected admin routes */}
+
+        {/* User management — list/overview of all accounts (Admin only). This
+            is the more common entry point, so the Dashboard's User Management
+            card points here too. */}
+        <Route
+          path="/admin/users"
+          element={
+            <AdminRoute user={user}>
+              <AdminLayout user={user} onLogout={handleLogout}>
+                <UserManagementPage user={user} onLogout={handleLogout} />
+              </AdminLayout>
+            </AdminRoute>
+          }
+        />
+
+        {/* Register a new Technician/Officer — the "add" flow. Static segment
+            is ranked above the dynamic :id route by React Router, so it wins. */}
         <Route
           path="/admin/users/new"
           element={
             <AdminRoute user={user}>
               <AdminLayout user={user} onLogout={handleLogout}>
                 <RegisterOfficerPage user={user} onLogout={handleLogout} />
+              </AdminLayout>
+            </AdminRoute>
+          }
+        />
+
+        {/* Single account — detail/edit view (Admin only). */}
+        <Route
+          path="/admin/users/:id"
+          element={
+            <AdminRoute user={user}>
+              <AdminLayout user={user} onLogout={handleLogout}>
+                <UserDetailPage user={user} onLogout={handleLogout} />
               </AdminLayout>
             </AdminRoute>
           }
@@ -94,6 +172,52 @@ export default function App() {
             <ProtectedRoute user={user}>
               <AppShell user={user} onLogout={handleLogout}>
                 <DashboardPage user={user} />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Farm registration — any authenticated user (Officer or Admin); the
+            Animal Registration section lives inside this form now, so both the
+            farm and its animals are registered in a single submission. */}
+        <Route
+          path="/farms/new"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <FarmRegistrationPage user={user} onLogout={handleLogout} />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Animal registration — any authenticated user (Officer or Admin).
+            Registers ONE individually identified animal at a time against an
+            already-registered farm; the aggregate herd counts stay in Farm
+            Registration. Opened either from the dashboard module card (no farm
+            context → lightweight farm lookup first) or from a farm's context
+            (?farm=P-0001 / location.state), which skips the lookup. */}
+        <Route
+          path="/animals/new"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <AnimalRegistrationPage user={user} onLogout={handleLogout} />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* AI Activity — any authenticated user (Officer or Admin). Records one
+            artificial insemination event: the animal is looked up first, then
+            the technician, AI date, certificate and PUNGAWA references, plus the
+            animal's optional previous-birth record. */}
+        <Route
+          path="/ai-activity/new"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <AIActivityPage user={user} onLogout={handleLogout} />
               </AppShell>
             </ProtectedRoute>
           }

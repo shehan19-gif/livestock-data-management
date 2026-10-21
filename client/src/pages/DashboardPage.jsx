@@ -37,8 +37,8 @@ const MODULES = [
   {
     id: 'farm-registration',
     title: 'Farm Registration',
-    description: 'Register owners and their animals.',
-    path: '/farms/register',
+    description: 'Register owners',
+    path: '/farms/new',
     adminOnly: false,
     icon: (
       <svg {...ICON_PROPS}>
@@ -50,9 +50,9 @@ const MODULES = [
   },
   {
     id: 'records',
-    title: 'Animal & Owner Records',
-    description: 'Search owners and manage animal records.',
-    path: '/records',
+    title: 'Animal Registration',
+    description: 'Search owners and register animals',
+    path: '/animals/new',
     adminOnly: false,
     icon: (
       <svg {...ICON_PROPS}>
@@ -65,7 +65,8 @@ const MODULES = [
     id: 'ai-activity',
     title: 'AI Activity',
     description: 'Record artificial insemination activity, dates and results.',
-    path: '/ai-activity',
+    // Opens the Record AI Activity page (the built AI Activity action).
+    path: '/ai-activity/new',
     adminOnly: false,
     icon: (
       <svg {...ICON_PROPS}>
@@ -118,9 +119,9 @@ const MODULES = [
     id: 'user-management',
     title: 'User Management',
     description: 'Manage user accounts and assign roles.',
-    // Currently opens the Register Officer page (the built User Management
-    // action); swap for /admin/users when the user list page is built.
-    path: '/admin/users/new',
+    // Opens the user list/overview page; "Add Technician" inside it links to
+    // the Register Officer page (/admin/users/new).
+    path: '/admin/users',
     adminOnly: true,
     icon: (
       <svg {...ICON_PROPS}>
@@ -189,7 +190,7 @@ function fetchDashboardData() {
     }, 900);
   });
 }
-export default function DashboardPage({ user = { role: 'officer' } }) {
+export default function DashboardPage({ user = { role: 'Technician' } }) {
   const navigate = useNavigate();
 
   const [stats, setStats] = useState([]);
@@ -199,7 +200,7 @@ export default function DashboardPage({ user = { role: 'officer' } }) {
 
   // Single role-based filter for the whole module grid — done once near the top.
   const visibleModules = useMemo(
-    () => MODULES.filter((module) => !module.adminOnly || user.role === 'admin'),
+    () => MODULES.filter((module) => !module.adminOnly || user.role === 'Admin'),
     [user.role]
   );
 
@@ -284,77 +285,71 @@ export default function DashboardPage({ user = { role: 'officer' } }) {
         </Alert>
       )}
 
-      {/* ── Two-pane layout: modules (left) + results (right) ── */}
-      <div className="dashboard__layout">
-        {/* ── Left: Module navigation ── */}
-        <aside className="dashboard__sidebar" aria-labelledby="dashboard-modules-title">
-          <section className="dashboard__section">
-            <h2 id="dashboard-modules-title" className="dashboard__section-title">
-              Modules
-            </h2>
-            <div className="dashboard__modules">
-              {loading
-                ? Array.from({ length: visibleModules.length }).map((_, i) => (
-                    <ModuleCard key={`skeleton-${i}`} loading />
-                  ))
-                : visibleModules.map((module) => (
-                    <ModuleCard
-                      key={module.id}
-                      icon={module.icon}
-                      title={module.title}
-                      description={module.description}
-                      onClick={handleModuleClick(module)}
-                    />
-                  ))}
-            </div>
-          </section>
-        </aside>
+      {/* ── Quick stats strip ── */}
+      {!error && (
+        <section className="dashboard__section" aria-label="Key statistics">
+          <div className="dashboard__stats">
+            {loading
+              ? Array.from({ length: 4 }).map((_, i) => <StatCard key={`skeleton-${i}`} loading />)
+              : stats.map((s) => (
+                  <StatCard key={s.id} label={s.label} value={s.value} trend={s.trend} />
+                ))}
+          </div>
+        </section>
+      )}
 
-        {/* ── Right: Results (stats + recent activity) ── */}
-        <div className="dashboard__results">
-          {!error && (
-            <section className="dashboard__section" aria-label="Key statistics">
-              <div className="dashboard__stats">
-                {loading
-                  ? Array.from({ length: 4 }).map((_, i) => <StatCard key={`skeleton-${i}`} loading />)
-                  : stats.map((s) => (
-                      <StatCard key={s.id} label={s.label} value={s.value} trend={s.trend} />
-                    ))}
-              </div>
-            </section>
-          )}
-
-          {!error && (
-            <section className="dashboard__section" aria-labelledby="dashboard-activity-title">
-              <h2 id="dashboard-activity-title" className="dashboard__section-title">
-                Recent Activity
-              </h2>
-              <Card className="dashboard__activity-card">
-                {loading ? (
-                  <ul className="dashboard__activity-list">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <ActivityListItem key={`skeleton-${i}`} loading />
-                    ))}
-                  </ul>
-                ) : recentActivity.length === 0 ? (
-                  <p className="dashboard__empty">No recent activity yet.</p>
-                ) : (
-                  <ul className="dashboard__activity-list">
-                    {recentActivity.map((item) => (
-                      <ActivityListItem
-                        key={item.id}
-                        action={item.action}
-                        actor={item.actor}
-                        time={item.time}
-                      />
-                    ))}
-                  </ul>
-                )}
-              </Card>
-            </section>
-          )}
+      {/* ── Module grid ── */}
+      <section className="dashboard__section" aria-labelledby="dashboard-modules-title">
+        <h2 id="dashboard-modules-title" className="dashboard__section-title">
+          Modules
+        </h2>
+        <div className="dashboard__modules">
+          {loading
+            ? Array.from({ length: visibleModules.length }).map((_, i) => (
+                <ModuleCard key={`skeleton-${i}`} loading />
+              ))
+            : visibleModules.map((module) => (
+                <ModuleCard
+                  key={module.id}
+                  icon={module.icon}
+                  title={module.title}
+                  description={module.description}
+                  onClick={handleModuleClick(module)}
+                />
+              ))}
         </div>
-      </div>
+      </section>
+
+      {/* ── Recent activity panel ── */}
+      {!error && (
+        <section className="dashboard__section" aria-labelledby="dashboard-activity-title">
+          <h2 id="dashboard-activity-title" className="dashboard__section-title">
+            Recent Activity
+          </h2>
+          <Card className="dashboard__activity-card">
+            {loading ? (
+              <ul className="dashboard__activity-list">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <ActivityListItem key={`skeleton-${i}`} loading />
+                ))}
+              </ul>
+            ) : recentActivity.length === 0 ? (
+              <p className="dashboard__empty">No recent activity yet.</p>
+            ) : (
+              <ul className="dashboard__activity-list">
+                {recentActivity.map((item) => (
+                  <ActivityListItem
+                    key={item.id}
+                    action={item.action}
+                    actor={item.actor}
+                    time={item.time}
+                  />
+                ))}
+              </ul>
+            )}
+          </Card>
+        </section>
+      )}
     </div>
   );
 }

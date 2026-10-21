@@ -10,10 +10,17 @@ export default function AppShell({ children, user, onLogout }) {
   const toggleMenu = () => setMenuOpen((prev) => !prev);
   const closeMenu = () => setMenuOpen(false);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     closeMenu();
-    if (onLogout) onLogout();
-    navigate('/login');
+    try {
+      // App.jsx owns the session state and performs the API logout there.
+      // Awaiting it means we only navigate once `user` has been cleared —
+      // otherwise /login would immediately bounce back to /dashboard.
+      if (onLogout) await onLogout();
+    } finally {
+      // Always leave the page, even if the logout request failed.
+      navigate('/login');
+    }
   };
 
   return (

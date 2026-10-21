@@ -1,0 +1,66 @@
+/* ── Inline delete confirmation panel ──
+   Used inside a table row (list page) and inside the detail card. Styled as a
+   quiet, secondary treatment rather than a page-filling red alarm — the danger
+   is signalled by the error-coloured Delete button, not the whole panel. */
+.delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.delete-confirm__message {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+}
+
+.delete-confirm__message strong {
+  font-weight: 600;
+}
+
+.delete-confirm__error {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--color-error);
+  line-height: 1.4;
+}
+
+.delete-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+/* Destructive treatment: error-coloured text/border on the otherwise
+   secondary-styled button (not a solid red fill). */
+.delete-confirm__delete-btn {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.delete-confirm__delete-btn:hover:not(:disabled) {
+  background: var(--color-error-bg);
+}
+
+/* The spinner inherits its track colours from Button.css which assumes a light
+   track on a coloured fill — on this outlined button keep it visible. */
+.delete-confirm__delete-btn .btn__spinner {
+  border-color: var(--color-error-bg);
+  border-top-color: var(--color-error);
+}
+
+@media (max-width: 479px) {
+  .delete-confirm__actions {
+    flex-direction: column-reverse;
+  }
+
+  .delete-confirm__actions > * {
+    width: 100%;
+  }
+}

@@ -87,3 +87,13 @@
     opacity: 1;
   }
 }
+/* ── Mobile: keep card descriptions to 2 lines, clip with ellipsis ── */
+@media (max-width: 767px) {
+  .module-card__description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

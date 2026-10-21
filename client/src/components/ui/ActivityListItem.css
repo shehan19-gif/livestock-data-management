@@ -66,10 +66,12 @@
   }
 }
 
-/* ── Mobile: truncate long action descriptions with ellipsis ── */
+/* ── Mobile: truncate long action descriptions with ellipsis (max 2 lines) ── */
 @media (max-width: 767px) {
   .activity-item__action {
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
     text-overflow: ellipsis;
   }

@@ -97,7 +97,7 @@ function validate(form) {
   return errors;
 }
 
-export default function RegisterOfficerPage({ user = { role: 'admin' }, onLogout }) {
+export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout }) {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ ...INITIAL_FORM });
@@ -109,7 +109,7 @@ export default function RegisterOfficerPage({ user = { role: 'admin' }, onLogout
 
   // ----- Route guard -----
   useEffect(() => {
-    if (!user || user.role !== 'admin') {
+    if (!user || user.role !== 'Admin') {
       navigate('/login', { replace: true });
     }
   }, [user, navigate]);

@@ -1,0 +1,91 @@
+/* ── DateField — native date input, mirroring TextField's structure ──
+   Same tokens/patterns as TextField.css; the only additions are the native
+   date-input normalisations (webkit picker indicator touch target). */
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.date-field__label {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  line-height: 1.4;
+}
+
+.date-field__required {
+  color: var(--color-error);
+}
+
+.date-field__input-wrapper {
+  position: relative;
+}
+
+.date-field__input {
+  width: 100%;
+  padding: 12px 14px;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  min-height: 48px;
+  line-height: 1.4;
+  /* Safari/iOS render a shorter, pill-shaped date control by default. */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.date-field__input:hover:not(:disabled) {
+  border-color: var(--color-text-secondary);
+}
+
+.date-field__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.date-field__input:disabled {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+/* Keep the native calendar button a comfortable touch target. */
+.date-field__input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  opacity: 0.7;
+}
+
+.date-field__input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* Error state */
+.date-field--error .date-field__input {
+  border-color: var(--color-error);
+}
+
+.date-field--error .date-field__input:focus {
+  box-shadow: 0 0 0 3px var(--color-error-bg);
+}
+
+.date-field__error {
+  font-size: var(--fs-caption);
+  color: var(--color-error);
+  line-height: 1.4;
+}
+
+.date-field__helper {
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}

@@ -1,0 +1,74 @@
+/* Textarea — same visual language as TextField, sized for 2–3 rows of content. */
+.textarea-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.textarea-field__label {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  line-height: 1.4;
+}
+
+.textarea-field__required {
+  color: var(--color-error);
+}
+
+.textarea-field__input {
+  width: 100%;
+  padding: 12px 14px;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  min-height: 88px; /* ~3 rows at the body font size */
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.textarea-field__input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+}
+
+.textarea-field__input:hover:not(:disabled) {
+  border-color: var(--color-text-secondary);
+}
+
+.textarea-field__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.textarea-field__input:disabled {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+/* Error state */
+.textarea-field--error .textarea-field__input {
+  border-color: var(--color-error);
+}
+
+.textarea-field--error .textarea-field__input:focus {
+  box-shadow: 0 0 0 3px var(--color-error-bg);
+}
+
+.textarea-field__error {
+  font-size: var(--fs-caption);
+  color: var(--color-error);
+  line-height: 1.4;
+}
+
+.textarea-field__helper {
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}

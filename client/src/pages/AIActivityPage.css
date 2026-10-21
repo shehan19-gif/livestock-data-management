@@ -1,0 +1,504 @@
+/* ═══════════════════════════════════════════════════════════════
+   AI Activity Page
+   Mirrors Animal / Farm Registration's structure: AppShell header + a
+   form Card with three visually separated sections (AI Activity
+   Details / Previous Birth Record / For Office Use). Same design
+   tokens, no new colors or fonts. Breakpoint tiers + --space-* usage
+   follow AnimalRegistrationPage.css.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Page wrapper ── */
+.ai-activity {
+  width: 100%;
+}
+
+.ai-activity__container {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* ── Header ── */
+.ai-activity__header {
+  margin-bottom: var(--space-lg, 1.5rem);
+}
+
+.ai-activity__heading {
+  font-family: 'Merriweather', 'Georgia', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #1f2a24);
+  margin: 0 0 var(--space-sm, 0.5rem);
+}
+
+.ai-activity__subtext {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary, #5b6660);
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── Card ── */
+.ai-activity__card {
+  padding: var(--space-lg, 1.5rem);
+}
+
+/* ── Section headings (h3, small caps) ── */
+.ai-activity__section-heading {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary, #5b6660);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-border, #dcd5c4);
+  margin: 0 0 1.25rem;
+}
+
+.ai-activity__section {
+  margin-bottom: 1.75rem;
+  min-width: 0;
+}
+
+.ai-activity__step-hint {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary, #5b6660);
+  margin: 0 0 1.25rem;
+  line-height: 1.5;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── Section A grid ── */
+.ai-activity__fields-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+/* Lookup row / resolved animal block always take the full row */
+.ai-activity__span-all {
+  grid-column: 1 / -1;
+}
+
+.ai-activity__lookup-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ai-activity__lookup-field {
+  min-width: 0;
+}
+
+.ai-activity__lookup-btn {
+  width: 100%;
+}
+
+.ai-activity__animal-resolved {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm, 0.5rem);
+  min-width: 0;
+}
+
+.ai-activity__change-animal-btn {
+  padding: var(--space-xs, 4px) var(--space-sm, 8px);
+}
+
+.ai-activity__lookup-hint {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary, #5b6660);
+  margin: var(--space-md, 1rem) 0 0;
+  line-height: 1.5;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Read-only Animal ID / Farmer ID / Officer Name — visually distinct from the
+   editable fields. */
+.ai-activity__readonly-field .text-field__input {
+  background: var(--color-bg, #faf7f0);
+  cursor: default;
+}
+
+/* ── Section B grid — stays single column at every width (it is short) ── */
+.ai-activity__past-birth-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.ai-activity__radio-field {
+  min-width: 0;
+}
+
+.ai-activity__field-error {
+  font-size: 0.8125rem;
+  color: var(--color-error, #b3261e);
+  margin: 0.375rem 0 0;
+  line-height: 1.4;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── Section C: For Office Use (tinted) ── */
+.ai-activity__confirm-section {
+  background: var(--color-primary-light, #e4eee9);
+  border: 1px solid var(--color-border, #dcd5c4);
+  border-radius: var(--radius-md, 8px);
+  padding: 1.25rem;
+}
+
+.ai-activity__confirm-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ai-activity__confirm-hint {
+  font-size: 0.8125rem;
+  color: var(--color-error, #b3261e);
+  margin: 0;
+  line-height: 1.4;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── Action row ── */
+.ai-activity__actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: var(--space-xl, 2rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border, #dcd5c4);
+}
+
+/* ── Server / network error alert ── */
+.ai-activity__server-error {
+  margin-bottom: var(--space-md, 1rem);
+}
+
+/* ── Success state ── */
+.ai-activity__success-alert {
+  margin-bottom: var(--space-md, 1rem);
+}
+
+.ai-activity__success-note {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary, #5b6660);
+  margin: 0 0 var(--space-lg, 1.5rem);
+  line-height: 1.5;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.ai-activity__success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   Same tier system as FarmRegistrationPage / AnimalRegistrationPage:
+   - Compact phone 320–479px  → 1 col | lookup stacks | buttons full width
+   - Large phone    480–767px  → 1 col | lookup on one row, actions from 540px
+   - Tablet         768–1023px → 2 cols (Section B stays 1 col)
+   - Desktop        1024–1365px→ 2 cols | capped & centered
+   - Wide           1366px+    → 2 cols | capped & centered
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── The calf-gender radio pair (Male / Female) fits two-up from a compact
+   phone; the labels are short enough not to wrap. ── */
+@media (min-width: 430px) {
+  .ai-activity__past-birth-gender-group .radio-group__options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ── Compact phones: ≤479px ── */
+@media (max-width: 479px) {
+  .ai-activity__container {
+    padding: 0 var(--space-sm, 0.5rem);
+  }
+
+  .ai-activity__header {
+    margin-bottom: var(--space-md, 1rem);
+  }
+
+  .ai-activity__heading {
+    font-size: 1.25rem;
+  }
+
+  .ai-activity__subtext {
+    font-size: 0.875rem;
+  }
+
+  .ai-activity__card {
+    padding: 1.125rem;
+  }
+
+  .ai-activity__confirm-section {
+    padding: var(--space-md, 1rem);
+  }
+
+  .ai-activity__fields-grid,
+  .ai-activity__past-birth-grid {
+    gap: 1.25rem;
+  }
+
+  .ai-activity__actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+    margin-top: var(--space-lg, 1.5rem);
+  }
+
+  .ai-activity__actions > * {
+    width: 100%;
+  }
+
+  .ai-activity__success-actions {
+    flex-direction: column;
+  }
+
+  .ai-activity__success-actions > * {
+    width: 100%;
+  }
+}
+
+/* ── Large phones: 480px–539px — Animal ID input + Find share a row ── */
+@media (min-width: 480px) and (max-width: 539px) {
+  .ai-activity__container {
+    padding: 0 0.75rem;
+  }
+
+  .ai-activity__header {
+    margin-bottom: var(--space-md, 1rem);
+  }
+
+  .ai-activity__heading {
+    font-size: 1.375rem;
+  }
+
+  .ai-activity__subtext {
+    font-size: 0.875rem;
+  }
+
+  .ai-activity__card {
+    padding: 1.25rem;
+  }
+
+  .ai-activity__confirm-section {
+    padding: 1.125rem;
+  }
+
+  .ai-activity__fields-grid,
+  .ai-activity__past-birth-grid {
+    gap: 1.5rem;
+  }
+
+  .ai-activity__lookup-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .ai-activity__lookup-field {
+    flex: 1 1 auto;
+  }
+
+  .ai-activity__lookup-btn {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .ai-activity__actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+  }
+
+  .ai-activity__actions > * {
+    width: 100%;
+  }
+
+  .ai-activity__success-actions {
+    flex-direction: column;
+  }
+
+  .ai-activity__success-actions > * {
+    width: 100%;
+  }
+}
+
+/* ── Phablet / Surface Duo: 540px–767px ── */
+@media (min-width: 540px) and (max-width: 767px) {
+  .ai-activity__container {
+    padding: 0 var(--space-md, 1rem);
+  }
+
+  .ai-activity__header {
+    margin-bottom: 1.25rem;
+  }
+
+  .ai-activity__heading {
+    font-size: 1.375rem;
+  }
+
+  .ai-activity__subtext {
+    font-size: 0.9375rem;
+  }
+
+  .ai-activity__card {
+    padding: 1.25rem;
+  }
+
+  .ai-activity__confirm-section {
+    padding: 1.25rem;
+  }
+
+  .ai-activity__fields-grid,
+  .ai-activity__past-birth-grid {
+    gap: 1.5rem;
+  }
+
+  .ai-activity__lookup-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .ai-activity__lookup-field {
+    flex: 1 1 auto;
+  }
+
+  .ai-activity__lookup-btn {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .ai-activity__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .ai-activity__actions > * {
+    width: auto;
+  }
+
+  .ai-activity__success-actions {
+    flex-direction: row;
+  }
+
+  .ai-activity__success-actions > * {
+    width: auto;
+  }
+}
+
+/* ── Tablet and up: Section A goes two-up (Animal ID row spans, then Farmer ID
+   + Officer Name, then Technician ID + AI Date, then Certificate + PUNGAWA).
+   Section B is short, so it deliberately stays a single column at every width. ── */
+@media (min-width: 768px) {
+  .ai-activity__fields-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 1.5rem;
+  }
+
+  .ai-activity__lookup-row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .ai-activity__lookup-field {
+    flex: 1 1 auto;
+  }
+
+  .ai-activity__lookup-btn {
+    width: auto;
+    flex: 0 0 auto;
+  }
+}
+
+/* ── Tablet small: 768px–819px (iPad Mini) ── */
+@media (min-width: 768px) and (max-width: 819px) {
+  .ai-activity__container {
+    max-width: 720px;
+  }
+
+  .ai-activity__card {
+    padding: var(--space-lg, 1.5rem);
+  }
+}
+
+/* ── Tablet medium: 820px–911px (iPad Air) ── */
+@media (min-width: 820px) and (max-width: 911px) {
+  .ai-activity__container {
+    max-width: 780px;
+  }
+
+  .ai-activity__card {
+    padding: 1.75rem;
+  }
+
+  .ai-activity__fields-grid {
+    gap: 1.5rem 2rem;
+  }
+}
+
+/* ── Tablet large: 912px–1023px (Surface Pro 7) ── */
+@media (min-width: 912px) and (max-width: 1023px) {
+  .ai-activity__container {
+    max-width: 860px;
+  }
+
+  .ai-activity__card {
+    padding: 1.75rem;
+  }
+
+  .ai-activity__fields-grid {
+    gap: 1.5rem 2.25rem;
+  }
+}
+
+/* ── Desktop small: 1024px–1279px (iPad Pro, Nest Hub) ── */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ai-activity__container {
+    max-width: 900px;
+  }
+
+  .ai-activity__card {
+    padding: var(--space-xl, 2rem);
+  }
+
+  .ai-activity__fields-grid {
+    gap: 1.5rem 2.5rem;
+  }
+}
+
+/* ── Desktop large: 1280px–1365px ── */
+@media (min-width: 1280px) and (max-width: 1365px) {
+  .ai-activity__container {
+    max-width: 960px;
+  }
+
+  .ai-activity__card {
+    padding: var(--space-xl, 2rem);
+  }
+
+  .ai-activity__fields-grid {
+    gap: 1.5rem 2.75rem;
+  }
+}
+
+/* ── Wide: 1366px+ — capped & centered ── */
+@media (min-width: 1366px) {
+  .ai-activity__container {
+    max-width: 1100px;
+  }
+
+  .ai-activity__card {
+    padding: var(--space-xl, 2rem);
+  }
+
+  .ai-activity__fields-grid {
+    gap: 1.5rem 3rem;
+  }
+}

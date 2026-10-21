@@ -17,6 +17,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  min-width: 0; /* long names wrap instead of pushing the row past the viewport */
 }
 
 .dashboard__title {
@@ -79,23 +80,7 @@
   margin-bottom: var(--space-lg);
 }
 
-/* ── Two-pane layout: modules left, results right ── */
-.dashboard__layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-xl);
-  align-items: start;
-}
-
-.dashboard__sidebar {
-  min-width: 0;
-}
-
-.dashboard__results {
-  min-width: 0;
-}
-
-/* ── Sections ── */
+/* ── Sections — page flows top-to-bottom: stats → modules → activity ── */
 .dashboard__section {
   margin-bottom: var(--space-xl);
 }
@@ -136,22 +121,73 @@
   padding: var(--space-md) 0;
 }
 
-/* ══ Responsive tiers ══
-   Compact phone (320–479px): 1 column everywhere (default styles above)
-   Large phone (480–767px):   stats 2 columns
-   Tablet (768–1023px):       stats 2 columns, modules 2 columns
-   Desktop (1024–1365px):     stats 4 columns, modules 3 columns
-   Wide (1366px+):            same as desktop, capped max-width + centered
-*/
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   Same tier system as FarmRegistrationPage / RegisterOfficerPage:
+   - Compact phone 320–479px  → stats 1 col | modules 1 col
+   - Large phone    480–767px  → stats 2 cols | modules 1 col
+   - Tablet         768–1023px → stats 2 cols | modules 2 cols
+   - Desktop        1024–1365px→ stats 4 cols | modules 3 cols
+   - Wide           1366px+    → stats 4 cols | modules 3 cols,
+                                 capped max-width + centered
+   ═══════════════════════════════════════════════════════════════ */
 
-/* Large phone / small tablet: 480px–767px */
+/* ── Compact phones: 320px–479px ──
+   Header stacks (title above date/search), title scales down so it
+   doesn't wrap awkwardly, search goes full width, and container
+   padding uses the small spacing tokens so cards aren't squeezed. */
+@media (max-width: 479px) {
+  .dashboard {
+    padding: 0 var(--space-sm);
+  }
+
+  .dashboard__header {
+    margin-bottom: var(--space-lg);
+  }
+
+  .dashboard__title {
+    font-size: 1.25rem;
+  }
+
+  .dashboard__search {
+    max-width: 100%;
+  }
+
+  .dashboard__section {
+    margin-bottom: var(--space-lg);
+  }
+
+  .dashboard__activity-card {
+    padding: var(--space-sm) var(--space-md);
+  }
+}
+
+/* ── Large phones: 480px–767px ──
+   Header still stacked; stats go 2-up; modules stay 1 column. */
 @media (min-width: 480px) and (max-width: 767px) {
+  .dashboard {
+    padding: 0 var(--space-md);
+  }
+
+  .dashboard__header {
+    margin-bottom: var(--space-lg);
+  }
+
+  .dashboard__title {
+    font-size: 1.375rem;
+  }
+
+  .dashboard__search {
+    max-width: 100%;
+  }
+
   .dashboard__stats {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-/* Tablet: 768px–1023px */
+/* ── Tablet: 768px–1023px ──
+   Header on one row; stats 2-up; modules 2-up. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .dashboard__header {
     flex-direction: row;
@@ -168,7 +204,7 @@
   }
 }
 
-/* Desktop: 1024px–1365px */
+/* ── Desktop: 1024px–1365px ── */
 @media (min-width: 1024px) and (max-width: 1365px) {
   .dashboard__header {
     flex-direction: row;
@@ -176,20 +212,18 @@
     justify-content: space-between;
   }
 
-  .dashboard__layout {
-    grid-template-columns: 320px 1fr;
-  }
-
   .dashboard__stats {
     grid-template-columns: repeat(4, 1fr);
   }
 
   .dashboard__modules {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
-/* Wide: 1366px+ */
+/* ── Wide: 1366px+ ──
+   Same as desktop; .dashboard already caps the content at 1200px and
+   centers it, so cards never stretch edge-to-edge across huge monitors. */
 @media (min-width: 1366px) {
   .dashboard__header {
     flex-direction: row;
@@ -197,15 +231,11 @@
     justify-content: space-between;
   }
 
-  .dashboard__layout {
-    grid-template-columns: 340px 1fr;
-  }
-
   .dashboard__stats {
     grid-template-columns: repeat(4, 1fr);
   }
 
   .dashboard__modules {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
   }
 }

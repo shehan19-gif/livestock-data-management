@@ -1,0 +1,140 @@
+/* ── RadioGroup — fieldset-based radio picker (Cow / Buffalo etc.) ──
+   Same visual language as Checkbox.jsx: hidden native input + custom indicator,
+   ≥44px touch targets, visible 2px focus ring. No new colors/fonts. */
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: none;
+  padding: 0;
+  margin:  0;
+  min-width: 0; /* fieldset defaults can overflow narrow flex/grid parents */
+}
+
+.radio-group__legend {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  line-height: 1.4;
+  padding:  0;
+  margin:  0;
+}
+
+.radio-group__hint {
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  margin:  0;
+  line-height: 1.4;
+}
+
+.radio-group__options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap:  0.75rem;
+}
+
+.radio-group__option {
+  display: flex;
+  align-items: center;
+  gap:  0.75rem;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.radio-group__option:hover:not(:disabled),
+.radio-group__option--checked {
+  border-color: var(--color-primary);
+}
+
+.radio-group__option--checked {
+  background: var(--color-primary-light);
+  box-shadow: 0 0 0 1px var(--color-primary) inset;
+}
+
+.radio-group__input {
+  position: absolute;
+  opacity:  0;
+  width:  0;
+  height:  0;
+  pointer-events: none;
+}
+
+/* Custom radio circle — outer ring + inner dot, checked dot in primary. */
+.radio-group__visual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width:  20px;
+  height:  20px;
+  border:  1.5px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  flex-shrink:  0;
+  transition: all var(--transition-fast);
+}
+
+.radio-group__visual::after {
+  content: '';
+  width:  10px;
+  height:  10px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background var(--transition-fast);
+}
+
+.radio-group__input:checked + .radio-group__visual {
+  border-color: var(--color-primary);
+}
+
+.radio-group__input:checked + .radio-group__visual::after {
+  background: var(--color-primary);
+}
+
+.radio-group__input:focus-visible + .radio-group__visual {
+  outline:  2px solid var(--color-primary);
+  outline-offset:  2px;
+}
+
+/* Disabled — whole fieldset is disabled via the <fieldset disabled> attribute. */
+.radio-group[disabled] .radio-group__option {
+  opacity:  0.6;
+  cursor: not-allowed;
+}
+
+.radio-group[disabled] .radio-group__visual {
+  background: var(--color-bg);
+}
+
+.radio-group__option-text {
+  display: flex;
+  flex-direction: column;
+  gap:  0.125rem;
+  min-width: 0; /* long hints wrap instead of pushing the card wide */
+}
+
+.radio-group__option-label {
+  font-size: var(--fs-body);
+  font-weight:  500;
+  color: var(--color-text-primary);
+  line-height: 1.4;
+}
+
+.radio-group__option-hint {
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* ── Responsive: two choices side-by-side once there is room ── */
+@media (min-width: 540px) {
+  .radio-group__options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
