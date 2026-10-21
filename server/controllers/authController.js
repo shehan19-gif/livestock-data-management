@@ -37,6 +37,38 @@ const setCookies = (res, accessToken, refreshToken) => {
     });
 };
 
+const getMe = async (req, res) => {
+    const user = await User.findById(req.user.id).select("username email role");
+
+    try {
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            user: {
+                id: user._id,
+                username: user.username,
+                role: user.role
+            }
+        });
+
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).json({
+            success: false,
+            message: "Server error while fetching current user."
+        });
+
+    }
+};
+
 // Login function
 const login = async (req, res) => {
     try {
@@ -73,13 +105,13 @@ const login = async (req, res) => {
         const { accessToken, refreshToken } = generateTokens(user._id, user.role);
 
         // Save refresh token and save last active
-        user.refreshToken = refreshToken;
+        // user.refreshToken = refreshToken;
         // user.lastActive = new Date();
         // await user.save();
 
         await User.findByIdAndUpdate(
             user._id,
-            { $set: { lastActive: new Date() } },
+            { $set: { lastActive: new Date(), refreshToken } },
             { timestamps: false }
         );
 
@@ -411,6 +443,7 @@ const getPendingResetRequests = async (req, res) => {
 };
 
 module.exports = {
+    getMe,
     login,
     logout,
     forgotPassword,

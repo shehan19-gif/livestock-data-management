@@ -2,6 +2,7 @@ const express = require("express");
 const auth = require("../middleware/auth");
 const role = require("../middleware/role");
 const {
+    getMe,
     login,
     logout,
     forgotPassword,
@@ -17,6 +18,7 @@ router.post("/login", login);
 router.post("/forgot-password", forgotPassword);
 
 // Logged in user
+router.get("/me", auth, getMe);
 router.post("/logout", auth, logout);
 router.put("/change-password", auth, changePassword);
 
