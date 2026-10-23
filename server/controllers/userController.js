@@ -5,10 +5,10 @@ const User = require("../models/User");
 const createUser = async (req, res) => {
     try {
 
-        const { username, password, role, email } = req.body;
+        const { fullname, username, password, role, email } = req.body;
 
         // Validate input
-        if (!username || !password || !role || !email) {
+        if (!fullname || !username || !password || !role || !email) {
             return res.status(400).json({
                 success: false,
                 message: "Username, password and role are required."
@@ -57,6 +57,7 @@ const createUser = async (req, res) => {
 
         // Create user
         const user = await User.create({
+            fullname,
             username,
             password: hashedPassword,
             role,
@@ -68,6 +69,7 @@ const createUser = async (req, res) => {
             message: "User created successfully.",
             user: {
                 id: user._id,
+                fullname: user.fullname,
                 username: user.username,
                 role: user.role,
                 email: user.email
