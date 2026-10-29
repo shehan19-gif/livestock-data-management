@@ -59,6 +59,7 @@ const createUser = async (req, res) => {
         const user = await User.create({
             fullname,
             username,
+            nic,
             password: hashedPassword,
             role,
             email
@@ -71,6 +72,7 @@ const createUser = async (req, res) => {
                 id: user._id,
                 fullname: user.fullname,
                 username: user.username,
+                nic: user.nic,
                 role: user.role,
                 email: user.email
             }
