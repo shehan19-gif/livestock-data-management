@@ -5,13 +5,13 @@ const User = require("../models/User");
 const createUser = async (req, res) => {
     try {
 
-        const { fullname, username, password, role, email } = req.body;
+        const { fullname, username, nic, password, role, email } = req.body;
 
         // Validate input
-        if (!fullname || !username || !password || !role || !email) {
+        if (!fullname || !username || !nic || !password || !role || !email) {
             return res.status(400).json({
                 success: false,
-                message: "Username, password and role are required."
+                message: "FUllname, username, nic, password and role are required."
             });
         }
 
@@ -140,7 +140,7 @@ const getUserById = async (req, res) => {
 const updateUser = async (req, res) => {
     try {
 
-        const { username, password, role, email } = req.body;
+        const { fullname, username, nic, password, role, email } = req.body;
         const updateFields = {};
 
         const user = await User.findById(req.params.id);
@@ -175,6 +175,11 @@ const updateUser = async (req, res) => {
             updateFields.username = username;
         }
 
+        // Update full name
+        if (fullname) {
+            updateFields.fullname = fullname;
+        }
+
         // Update role
         if (role) {
             if (!["Admin", "Technician"].includes(role)) {
@@ -196,6 +201,23 @@ const updateUser = async (req, res) => {
             }
             const salt = await bcrypt.genSalt(10);
             updateFields.password = await bcrypt.hash(password, salt);
+        }
+
+        // Update nic
+        if (nic && nic !== user.nic) {
+            const existing = await User.findOne({
+                nic,
+                _id: {$ne: req.params.id}
+            });
+
+            if (existing) {
+                return res.status(409).json({
+                    success: false,
+                    message: "NIC already exists."
+                });
+            }
+
+            updateFields.nic = nic;
         }
 
         // Update email

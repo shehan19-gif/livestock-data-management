@@ -14,6 +14,13 @@ const userSchema = new mongoose.Schema({
         trim: true
     },
 
+    nic: {
+        type: String,
+        required: true,
+        unique: true,
+        trim: true
+    },
+
     password: {
         type: String,
         required: true
