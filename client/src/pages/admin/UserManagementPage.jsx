@@ -191,6 +191,7 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
                 <thead>
                   <tr>
                     <th scope="col">Username</th>
+                    <th scope="col">Full Name</th>
                     <th scope="col">Email</th>
                     <th scope="col">Role</th>
                     {hasCreatedAt && <th scope="col">Date Added</th>}
@@ -223,6 +224,9 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
                               {u.username || '—'}
                             </Link>
                           </th>
+                          <td className="users-table__cell" data-label="Full Name">
+                            {u.fullname || '—'}
+                          </td>
                           <td className="users-table__cell" data-label="Email">
                             {u.email || '—'}
                           </td>
