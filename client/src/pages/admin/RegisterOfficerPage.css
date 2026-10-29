@@ -58,8 +58,8 @@
   border-bottom: 1px solid var(--color-border, #d1d5db);
 }
 
-/* ── Role display (read-only) ── */
-.register-officer__role-display {
+/* ── Role field (dropdown) ── */
+.register-officer__role-field {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
@@ -72,18 +72,51 @@
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-.register-officer__role-value {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.5rem 0.875rem;
+.register-officer__role-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 2.5rem 0.5rem 0.875rem;
   font-size: 0.9375rem;
+  font-weight: 500;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--color-text, #1a1a2e);
   background-color: var(--color-bg, #f3f4f6);
   border: 1px solid var(--color-border, #d1d5db);
   border-radius: 0.5rem;
+  cursor: pointer;
+  box-sizing: border-box;
+
+  /* Custom dropdown arrow */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 12px 8px;
+
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.register-officer__role-select:hover:not(:disabled) {
+  border-color: var(--color-text-secondary, #6b7280);
+}
+
+.register-officer__role-select:focus {
+  outline: none;
+  border-color: var(--color-primary, #2563eb);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.register-officer__role-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-officer__role-error {
+  font-size: 0.8125rem;
+  color: var(--color-error, #dc2626);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 500;
-  min-height: 44px;
 }
 
 /* ── Password row: field + generate button ── */
@@ -192,6 +225,10 @@
 
   .register-officer__form-column {
     gap: 1rem;
+  }
+
+  .register-officer__role-select {
+    font-size: 0.875rem;
   }
 
   .register-officer__password-row {

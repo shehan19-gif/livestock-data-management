@@ -6,12 +6,15 @@ import PasswordField from '../../components/ui/PasswordField';
 import Button from '../../components/ui/Button';
 import Alert from '../../components/ui/Alert';
 import './RegisterOfficerPage.css';
+import createUser from '../../api/usersApi';
 
 const INITIAL_FORM = {
   fullName: '',
+  username: '',
   nicNumber: '',
   contactNumber: '',
   email: '',
+  role: 'Technician',
   password: '',
   confirmPassword: '',
 };
@@ -50,6 +53,11 @@ function validate(form) {
     errors.fullName = 'Name must be at least 2 characters.';
   }
 
+  // Username
+  if (!form.username.trim()) {
+    errors.username = 'Username is required.';
+  }
+
   // NIC / Employee number
   if (!form.nicNumber.trim()) {
     errors.nicNumber = 'Employee / NIC number is required.';
@@ -76,6 +84,11 @@ function validate(form) {
     if (!emailRegex.test(form.email.trim())) {
       errors.email = 'Enter a valid email address.';
     }
+  }
+
+  // Role
+  if (!['Admin', 'Technician'].includes(form.role)) {
+    errors.role = "Please select a role";
   }
 
   // Password
@@ -163,7 +176,7 @@ export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout
 
       try {
         // Simulate API call — replace with real fetch/axios to backend
-        const response = await new Promise((resolve, reject) => {
+        /* const response = await new Promise((resolve, reject) => {
           setTimeout(() => {
             // Simulate duplicate NIC check
             if (form.nicNumber.trim().toLowerCase() === '990990990v') {
@@ -175,13 +188,22 @@ export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout
                 id: 'OFF-' + Date.now().toString().slice(-6),
                 name: form.fullName.trim(),
                 nicNumber: form.nicNumber.trim(),
-              });
+              }); 
             }
           }, 1500);
-        });
+        }); */
+
+        const userData = {
+          fullname: form.fullName,
+          username: form.username,
+          nic: form.nic,
+          email: form.email,
+          role: form.role,
+          password: form.confirmPassword
+        }
 
         // Success
-        setCreatedOfficer({ id: response.id, name: response.name, nicNumber: response.nicNumber });
+        setCreatedOfficer({ id: response.id, name: response.name, nicNumber: response.nicNumber, username: response.username, role: response.role });
         setSubmitStatus('success');
       } catch (err) {
         if (err.type === 'duplicate') {
@@ -225,6 +247,12 @@ export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout
               </p>
               <p className="register-officer__success-detail">
                 <strong>Employee / NIC:</strong> {createdOfficer.nicNumber}
+              </p>
+              <p className="register-officer__success-detail">
+                <strong>Username:</strong> {createdOfficer.username}
+              </p>
+              <p className="register-officer__success-detail">
+                <strong>Role:</strong> {createdOfficer.role}
               </p>
               <p className="register-officer__success-detail">
                 <strong>Officer ID:</strong> {createdOfficer.id}
@@ -271,10 +299,22 @@ export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout
                   id="fullName"
                   name="fullName"
                   label="Full name"
-                  placeholder="e.g. G. H. Perera"
+                  placeholder="e.g. Gihan Harsha Perera"
                   value={form.fullName}
                   onChange={handleChange}
                   error={errors.fullName}
+                  required
+                  disabled={isSubmitting}
+                />
+                <TextField
+                  id="username"s
+                  name="username"
+                  label="Username"
+                  placeholder="e.g. BD-120"
+                  value={form.username}
+                  onChange={handleChange}
+                  error={errors.username}
+                  autoComplete="off"
                   required
                   disabled={isSubmitting}
                 />
@@ -317,8 +357,24 @@ export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout
               <div className="register-officer__form-column">
                 <div className="register-officer__column-heading">Account & Credentials</div>
                 <div className="register-officer__role-display">
-                  <span className="register-officer__role-label">Role</span>
-                  <span className="register-officer__role-value">Officer</span>
+                  <label htmlFor="role" className="register-officer__role-label">
+                    Role <span aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id="role"
+                    name="role"
+                    className="register-officer__role-select"
+                    value={form.role}
+                    onChange={handleChange}
+                    disabled={isSubmitting}
+                    required
+                  >
+                    <option value="Technician">Technician</option>
+                    <option value="Admin">Admin</option>
+                  </select>
+                  {errors.role && (
+                    <span className="register-officer__role-error">{errors.role}</span>
+                  )}
                 </div>
                 <div className="register-officer__password-row">
                   <div className="register-officer__password-field-wrapper">

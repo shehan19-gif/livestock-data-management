@@ -12,6 +12,12 @@ import { apiRequest } from './client';
  * changed fields rather than the whole form.
  */
 
+// POST /users/create - Create an user account
+export const createUser = (userData) => apiRequest(`/users/create`, {
+  method: 'POST',
+  body: JSON.stringify(userData),
+});
+
 // GET /users/ — every user account (Admins and Technicians).
 export const getUsers = () => apiRequest('/users/', { method: 'GET' });
 
