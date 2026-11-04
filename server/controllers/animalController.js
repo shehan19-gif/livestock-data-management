@@ -45,14 +45,14 @@ const createAnimal = async (req, res) => {
         }
 
         // Validate breedDetail only when breed is Hybrid
-        if (breed === "hybrid" && !breedDetail) {
+        if (breed === "Hybrid" && !breedDetail) {
             return res.status(400).json({
                 success: false,
                 message: "Breed detail (European or Indian) is required for Hybrid breed."
             });
         }
 
-        if (breed === "local" && breedDetail) {
+        if (breed === "Local" && breedDetail) {
             return res.status(400).json({
                 success: false,
                 message: "Breed detail is not applicable for Local breed."
@@ -67,8 +67,8 @@ const createAnimal = async (req, res) => {
             birthDate,
             gender,
             category,
-            breed: breed === "hybrid" ? "hybrid" : breed === "local" ? "local" : undefined,
-            breedDetail: breed === "hybrid" ? breedDetail : undefined
+            breed: breed === "Hybrid" ? "Hybrid" : breed === "Local" ? "Local" : undefined,
+            breedDetail: breed === "Hybrid" ? breedDetail : undefined
         });
 
         return res.status(201).json({
@@ -256,14 +256,14 @@ const updateAnimal = async (req, res) => {
         const updateAnimalFields = {};
 
         // Validate breedDetail if breed is being updated
-        if (breed === "hybrid" && !breedDetail) {
+        if (breed === "Hybrid" && !breedDetail) {
             return res.status(400).json({
                 success: false,
                 message: "Breed detail (European or Indian) is required for Hybrid breed."
             });
         }
 
-        if (breed === "local") {
+        if (breed === "Local") {
             animal.breedDetail = undefined;
         }
 
@@ -274,7 +274,7 @@ const updateAnimal = async (req, res) => {
 
         if (breed) {
             updateAnimalFields.breed = breed;
-            updateAnimalFields.breedDetail = breed === "hybrid" ? breedDetail : undefined;
+            updateAnimalFields.breedDetail = breed === "Hybrid" ? breedDetail : undefined;
         }
 
         const updatedFields = await Animal.findByIdAndUpdate(
