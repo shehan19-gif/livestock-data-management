@@ -30,24 +30,24 @@ const animalSchema = new mongoose.Schema({
 
     gender: {
         type: String,
-        enum: ["Male", "Female"],
+        enum: ["male", "female"],
         required: true
     },
 
     category: {
         type: String,
-        enum: ["Milking", "Heifer", "Cub", "Bull"],
+        enum: ["milking", "heifer", "cub", "bull"],
         required: true
     },
 
     breed: {
         type: String,
-        enum: ["Hybrid", "Local"]
+        enum: ["hybrid", "local"]
     },
 
     breedDetail: {
         type: String,
-        enum: ["European", "Indian"]
+        enum: ["european", "indian"]
     }
 
 }, { timestamps: true });
