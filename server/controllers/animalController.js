@@ -17,10 +17,10 @@ const createAnimal = async (req, res) => {
         } = req.body;
 
         // Validate required fields
-        if (!farmerId || !earMark || !name || !birthDate || !gender || !category) {
+        if (!farmerId || !earMark || !birthDate || !gender || !category) {
             return res.status(400).json({
                 success: false,
-                message: "Farm Id, ear mark, name, birth date, gender and category are required."
+                message: "Farm Id, ear mark, birth date, gender and category are required."
             });
         }
 
@@ -63,7 +63,7 @@ const createAnimal = async (req, res) => {
             farmerId,
             technicianId: req.user.id,
             earMark,
-            name,
+            name: name === "" ? "N/A" : name,
             birthDate,
             gender,
             category,

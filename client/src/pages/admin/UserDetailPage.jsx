@@ -10,16 +10,9 @@ import useDeleteUser from './useDeleteUser';
 import * as usersApi from '../../api/usersApi';
 import './UserDetailPage.css';
 
-/**
- * UserDetailPage — View B: read/edit a single account, reached from the list
- * or via /admin/users/:id.
- *
- * Read-mode first (never a form straight away). "Edit" reveals the same fields
- * as a form; on save only the changed fields are sent to PUT /users/update/:id.
- * The Admin's own record has its Role field disabled and its Delete action
- * disabled — mirroring the backend's `403 changing own role` / `403 deleting
- * own account` safeguards so the error is caught client-side.
- */
+/*
+
+*/
 
 const ROLE_OPTIONS = [
   { value: 'Admin', label: 'Admin' },
