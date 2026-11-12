@@ -7,6 +7,12 @@ import RadioGroup from '../components/ui/RadioGroup';
 import Checkbox from '../components/ui/Checkbox';
 import Button from '../components/ui/Button';
 import Alert from '../components/ui/Alert';
+import {
+  createAnimal,
+  buildAnimalPayload,
+  findFarmByRegNumber,
+  ANIMAL_CONSTANTS,
+} from '../api/animalsApi';
 import './AnimalRegistrationPage.css';
 
 /**
@@ -27,12 +33,20 @@ import './AnimalRegistrationPage.css';
 
 // Only the animal's own fields live in the flat form object; the farm and
 // officer context are separate state (they survive "Register another animal").
+/**
+ * Ear Mark must be exactly 5 digits (e.g. 00015 or 48213). Kept as one named
+ * constant so the allowed format is a one-line change.
+ */
+const EAR_MARK_PATTERN = /^\d{5}$/;
+
 const INITIAL_FORM = {
   earMark: '',
+  name: '', // optional animal name
   birthDate: '',
   gender: '',
   category: '',
   breed: '',
+  breedDetail: '', // only relevant when breed is Hybrid
   confirmed: false,
 };
 
@@ -42,9 +56,13 @@ const GENDER_OPTIONS = [
 ];
 
 const BREED_OPTIONS = [
-  { value: 'european', label: 'European' },
-  { value: 'indian', label: 'Indian' },
-  { value: 'local', label: 'Local' },
+  { value: 'Hybrid', label: 'Hybrid' },
+  { value: 'Local', label: 'Local' },
+];
+
+const BREED_DETAIL_OPTIONS = [
+  { value: 'European', label: 'European' },
+  { value: 'Indian', label: 'Indian' },
 ];
 
 /**
@@ -81,6 +99,16 @@ function resolveCategoryForGender(gender, currentCategory) {
 }
 
 /**
+ * Which breed detail should be kept after a breed change? Switching to Local
+ * clears a stale European/Indian pick so it can never be submitted; switching
+ * to Hybrid starts empty (the user must pick European or Indian).
+ */
+function resolveBreedDetailForBreed(breed, currentBreedDetail) {
+  if (breed === 'Local') return '';
+  return breed === 'Hybrid' ? '' : currentBreedDetail;
+}
+
+/**
  * Today as a local `YYYY-MM-DD` string. Built from local date parts (not
  * toISOString(), which is UTC and can be a day ahead for early-morning local
  * times in Sri Lanka) so it can be compared lexicographically with the native
@@ -106,9 +134,11 @@ function validate(form, farmRegNumber) {
     errors.farmRegNumber = 'Find the farm before registering an animal.';
   }
 
-  // Ear Mark — the animal's unique identifier
+  // Ear Mark — exactly 5 digits, digits only
   if (!form.earMark.trim()) {
     errors.earMark = 'Ear mark is required.';
+  } else if (!EAR_MARK_PATTERN.test(form.earMark)) {
+    errors.earMark = 'Ear mark must be exactly 5 digits.';
   }
 
   // Birth Date — required, never in the future
@@ -134,101 +164,17 @@ function validate(form, farmRegNumber) {
     errors.breed = 'Please select a breed.';
   }
 
+  // Breed Details — required only when Breed is Hybrid
+  if (form.breed === 'Hybrid' && !form.breedDetail) {
+    errors.breedDetail = 'Please select the breed details.';
+  }
+
   // Confirmation checkbox
   if (!form.confirmed) {
     errors.confirmed = 'Please confirm before submitting.';
   }
 
   return errors;
-}
-
-// TODO: replace with a real API call — temporary mock data for testing the farm
-// lookup flow without a backend (same idea as the stubbed async helpers elsewhere
-// in the app while their endpoints don't exist yet).
-const MOCK_FARMS = [
-  {
-    registrationNumber: 'P-0001',
-    farmerName: 'W. A. S. Perera',
-    address: 'No. 45, Temple Road, Negombo',
-    nic: '198745612345',
-  },
-  {
-    registrationNumber: 'P-0002',
-    farmerName: 'K. D. Silva',
-    address: 'Galle Road, Kalutara',
-    nic: '905432198V',
-  },
-  {
-    registrationNumber: 'P-0003',
-    farmerName: 'M. G. Fernando',
-    address: 'Main Street, Kurunegala',
-    nic: '199233045678',
-  },
-];
-
-// Sentinels for the simulated animal submission below (mirrors the Farm
-// Registration page). The farm lookup no longer needs one: it searches
-// MOCK_FARMS, so any registration number outside that list is "not found".
-const DUPLICATE_EAR_MARK_SENTINEL = 'EM-0001';
-const SUBMIT_SERVER_FAILURE_SENTINEL = 'EM-9999';
-
-/**
- * Temporary farm lookup — this is what the "Find" button searches against.
- * Keeps the async shape of the real endpoint it stands in for, plus a short
- * artificial delay so the button's loading state is visible and testable:
- *   TODO: replace with a real API call, e.g. GET /api/farms/:registrationNumber
- * Resolves `null` when no farm matches (the page then shows its "no farm found"
- * alert). The matched farmer details ride along on the record, ready for use
- * when the farm summary is displayed.
- */
-function lookupFarm(registrationNumber) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const searchValue = registrationNumber.trim();
-      const foundFarm = MOCK_FARMS.find(
-        (f) => f.registrationNumber.toLowerCase() === searchValue.toLowerCase()
-      );
-
-      if (!foundFarm) {
-        resolve(null);
-        return;
-      }
-
-      // `farmRegNumber` is normalised on so the page's own contract does not
-      // depend on the mock's field name (`registrationNumber`).
-      resolve({ ...foundFarm, farmRegNumber: foundFarm.registrationNumber });
-    }, 800);
-  });
-}
-
-/**
- * Simulated animal registration — replace with a real POST. The ear-mark
- * uniqueness check MUST stay server-side (never a client-side-only check), so
- * the simulated response rejects on a duplicate ear mark.
- */
-function registerAnimal(payload) {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      const mark = payload.earMark.toUpperCase();
-      if (mark === DUPLICATE_EAR_MARK_SENTINEL) {
-        reject({
-          type: 'duplicate',
-          field: 'earMark',
-          message: 'This ear mark is already registered to another animal.',
-        });
-        return;
-      }
-      if (mark === SUBMIT_SERVER_FAILURE_SENTINEL) {
-        reject({ type: 'server', message: 'Unable to connect to the server. Please try again later.' });
-        return;
-      }
-      resolve({
-        id: 'ANIMAL-' + Date.now().toString().slice(-6),
-        earMark: payload.earMark,
-        farmRegNumber: payload.farmRegNumber,
-      });
-    }, 1500);
-  });
 }
 
 export default function AnimalRegistrationPage({ user = { role: 'Technician' } }) {
@@ -241,7 +187,8 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
   // ── Farm / officer context (separate from the animal fields, so they can
   //    survive "Register another animal") ──
   const [farmRegNumber, setFarmRegNumber] = useState('');
-  const [officerNumber, setOfficerNumber] = useState('');
+  const [officerNumber, setOfficerNumber] = useState(''); // auto-filled, display-only
+  const [farmerId, setFarmerId] = useState(''); // the farm's database _id (sent as farmerId)
   const [farmLookupValue, setFarmLookupValue] = useState('');
   const [farmLookupStatus, setFarmLookupStatus] = useState('idle'); // 'idle' | 'searching' | 'not-found'
 
@@ -253,23 +200,55 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
   const [confirmHint, setConfirmHint] = useState(false);
   const [registeredAnimal, setRegisteredAnimal] = useState(null);
 
-  // Read the farm context and the officer's own number once on mount:
+  // Read the farm context once on mount:
   //  - `?farm=P-0001` (query param) or location.state.farmRegNumber (route state
-  //    from a farm's "Add Animal" link) resolves the farm without a lookup.
+  //    from a farm's "Add Animal" link) resolves the farm through the real
+  //    lookup so farmerId is set and the Farmer ID field fills in.
   //  - Officer Number is auto-filled from the signed-in user's profile and is
   //    never editable (same accountability rule as Officer Name elsewhere).
   useEffect(() => {
     setOfficerNumber(user?.employeeId || user?.employeeID || user?.username || '');
 
-    const params = new URLSearchParams(location.search);
-    const fromQuery = params.get('farm') || '';
-    const fromState = location.state?.farmRegNumber || location.state?.farm || '';
-    const incomingFarm = (fromState || fromQuery).trim();
+    let cancelled = false;
 
-    if (incomingFarm) {
-      setFarmRegNumber(incomingFarm);
-      setFarmLookupValue(incomingFarm);
-    }
+    (async () => {
+      const params = new URLSearchParams(location.search);
+      const fromQuery = params.get('farm') || '';
+      const fromState = location.state?.farmRegNumber || location.state?.farm || '';
+      const incomingFarm = (fromState || fromQuery).trim();
+
+      if (incomingFarm) {
+        setFarmRegNumber(incomingFarm);
+        setFarmLookupValue(incomingFarm);
+        setFarmLookupStatus('searching');
+
+        try {
+          const farms = await findFarmByRegNumber(incomingFarm);
+          if (cancelled) return;
+
+          const exact = farms.find(
+            (f) => String(f.farmRegNumber).trim().toLowerCase() === incomingFarm.toLowerCase()
+          );
+
+          if (exact) {
+            setFarmerId(String(exact._id));
+            setFarmLookupStatus('idle');
+          } else {
+            setFarmLookupStatus('not-found');
+          }
+        } catch (err) {
+          if (cancelled) return;
+          setFarmLookupStatus('idle');
+          setServerError(
+            err.message || 'Unable to connect to the server. Please try again later.'
+          );
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -298,7 +277,15 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
   const handleChange = useCallback(
     (e) => {
       const { name, value, type, checked } = e.target;
-      updateField(name, type === 'checkbox' ? checked : value);
+      let nextValue = type === 'checkbox' ? checked : value;
+
+      // Ear Mark: typed or pasted input is sanitised to digits only,
+      // capped at 5 characters (the field itself keeps leading zeros).
+      if (name === 'earMark') {
+        nextValue = String(nextValue).replace(/\D/g, '').slice(0, 5);
+      }
+
+      updateField(name, nextValue);
     },
     [updateField]
   );
@@ -327,6 +314,31 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
     setServerError('');
   }, []);
 
+  /**
+   * Breed change re-derives Breed Details via resolveBreedDetailForBreed —
+   * switching to Local clears a stale European/Indian pick; switching to Hybrid
+   * starts empty so the user must choose European or Indian.
+   */
+  const handleBreedChange = useCallback((e) => {
+    const nextBreed = e.target.value;
+
+    setForm((prev) => ({
+      ...prev,
+      breed: nextBreed,
+      breedDetail: resolveBreedDetailForBreed(nextBreed, prev.breedDetail),
+    }));
+
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.breed;
+      delete next.breedDetail;
+      return next;
+    });
+
+    setSubmitStatus('idle');
+    setServerError('');
+  }, []);
+
   // ── Derived during render, never stored in state ──
   const isFarmResolved = farmRegNumber !== '';
   const categoryOptions = CATEGORY_OPTIONS_BY_GENDER[form.gender] || [];
@@ -337,13 +349,14 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
       : 'Required. Choose the category that matches the animal.';
 
   // Drives the Register Animal button: every required field is filled in and the
-  // confirmation checkbox is ticked.
+  // confirmation checkbox is ticked. Breed Details is required only for Hybrid.
   const isFormComplete =
-    form.earMark.trim() !== '' &&
+    EAR_MARK_PATTERN.test(form.earMark) &&
     form.birthDate !== '' &&
     form.gender !== '' &&
     form.category !== '' &&
     form.breed !== '' &&
+    (form.breed !== 'Hybrid' || form.breedDetail !== '') &&
     form.confirmed;
 
   // ── Farm lookup (only needed when the page is opened without farm context) ──
@@ -365,20 +378,26 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
     setServerError('');
 
     try {
-      const farm = await lookupFarm(value);
+      const farms = await findFarmByRegNumber(value);
 
-      if (!farm) {
-        // No separate verify step here: a found farm goes straight into the form.
+      // Take only the farm whose farmRegNumber equals the typed value exactly
+      // (case-insensitive, trimmed). Partial matches from the search do not
+      // count — never silently pick the first result.
+      const exact = farms.find(
+        (f) => String(f.farmRegNumber).trim().toLowerCase() === value.toLowerCase()
+      );
+
+      if (!exact) {
         setFarmLookupStatus('not-found');
         return;
       }
 
-      setFarmRegNumber(farm.farmRegNumber);
-      setFarmLookupValue(farm.farmRegNumber);
+      setFarmRegNumber(exact.farmRegNumber);
+      setFarmerId(String(exact._id));
+      setFarmLookupValue(exact.farmRegNumber);
       setFarmLookupStatus('idle');
     } catch (err) {
-      // Left in place for the real endpoint: the MOCK_FARMS lookup above never
-      // rejects, so this branch only triggers once lookupFarm is a real fetch.
+      // Any failure other than 404 (not found) goes to the server-error alert.
       setFarmLookupStatus('idle');
       setServerError(err.message || 'Unable to connect to the server. Please try again later.');
     }
@@ -387,6 +406,9 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
   const handleLookupChange = useCallback((e) => {
     setFarmLookupValue(e.target.value);
     setFarmLookupStatus('idle');
+    // The previously resolved farm no longer applies to the new lookup value.
+    setFarmRegNumber('');
+    setFarmerId('');
     setErrors((prev) => {
       if (!prev.farmRegNumber) return prev;
       const next = { ...prev };
@@ -414,6 +436,13 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
         return;
       }
 
+      // farmerId must be a valid 24-hex MongoDB ObjectId before calling the API.
+      if (!farmerId || !/^[0-9a-fA-F]{24}$/.test(farmerId)) {
+        setFarmLookupStatus('not-found');
+        setErrors((prev) => ({ ...prev, farmRegNumber: 'Farm not resolved — please find the farm again.' }));
+        return;
+      }
+
       // The Register Animal button is disabled until the confirmation checkbox is
       // checked; this guard also catches Enter-key submissions from other fields.
       if (!form.confirmed) {
@@ -432,35 +461,59 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
       setSubmitStatus('idle');
 
       try {
-        const response = await registerAnimal({
-          earMark: form.earMark.trim(),
-          birthDate: form.birthDate,
-          gender: form.gender,
-          category: form.category,
-          breed: form.breed,
-          farmRegNumber,
-          officerNumber,
-        });
+        const body = await createAnimal(buildAnimalPayload(form, farmerId));
+        const animal = body.data;
 
         setRegisteredAnimal({
-          id: response.id,
-          earMark: response.earMark,
-          farmRegNumber: response.farmRegNumber,
+          id: animal._id,
+          earMark: animal.earMark,
+          farmRegNumber,
         });
         setSubmitStatus('success');
       } catch (err) {
-        if (err.type === 'duplicate') {
-          // Field-level error on the Ear Mark itself
-          setErrors((prev) => ({ ...prev, [err.field]: err.message }));
-        } else {
-          setServerError(err.message || 'An unexpected error occurred. Please try again later.');
-          setSubmitStatus('error');
+        // 401 — session expired (copy the Farm Registration form's pattern).
+        if (err.status === 401) {
+          window.location.assign('/login');
+          return;
         }
+
+        // 409 — ear mark already exists for this farmer → field-level error.
+        if (err.status === 409) {
+          setErrors((prev) => ({
+            ...prev,
+            earMark: err.message || 'This ear mark is already registered for this farm.',
+          }));
+          setSubmitStatus('error');
+          return;
+        }
+
+        // 404 — farmer not found: go back to the farm lookup step, keep animal fields.
+        if (err.status === 404) {
+          setFarmRegNumber('');
+          setFarmerId('');
+          setFarmLookupValue('');
+          setFarmLookupStatus('not-found');
+          setServerError(err.message || 'Farm not found. Please find the farm again.');
+          setSubmitStatus('error');
+          return;
+        }
+
+        // 403 — no permission (e.g. an Admin on a Technician-only route).
+        if (err.status === 403) {
+          setServerError("You don't have permission to register animals.");
+          setSubmitStatus('error');
+          return;
+        }
+
+        // 400 / 500 / network failure — the backend's message, or the existing
+        // generic message when the backend sent none. Entered data stays on screen.
+        setServerError(err.message || 'Unable to connect to the server. Please try again later.');
+        setSubmitStatus('error');
       } finally {
         setIsSubmitting(false);
       }
     },
-    [form, farmRegNumber, officerNumber, isFarmResolved]
+    [form, farmRegNumber, farmerId, isFarmResolved]
   );
 
   // Pressing Enter inside a text/date field should attempt submission even though
@@ -482,8 +535,9 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
 
   /**
    * "Register another animal" resets ONLY the animal-specific fields. Farm
-   * Registration Number and Officer Number stay filled, because the officer is
-   * very likely entering a whole herd for the same farm in one visit.
+   * Registration Number, Farmer ID and the resolved farm stay filled, because
+   * the officer is very likely entering a whole herd for the same farm in one
+   * visit.
    */
   const handleRegisterAnother = useCallback(() => {
     setForm({ ...INITIAL_FORM });
@@ -498,6 +552,7 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
   // (clears the farm context only — the animal fields are left untouched).
   const handleChangeFarm = useCallback(() => {
     setFarmRegNumber('');
+    setFarmerId('');
     setFarmLookupValue('');
     setFarmLookupStatus('idle');
     setErrors((prev) => {
@@ -572,6 +627,21 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
                 Farm &amp; Officer
               </h3>
 
+              {/* Farmer ID — the farm's database _id, filled automatically once
+                   the farm is found. Disabled, never editable. */}
+              <TextField
+                id="farmerId"
+                name="farmerId"
+                label="Farmer ID"
+                placeholder="Filled automatically when the farm is found."
+                helperText="Taken from the farm you found. It cannot be changed."
+                value={farmerId}
+                readOnly
+                aria-readonly="true"
+                disabled
+                className="animal-registration__readonly-field"
+              />
+
               <div className="animal-registration__context-grid">
                 {isFarmResolved ? (
                   <div className="animal-registration__farm-resolved">
@@ -602,7 +672,7 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
                       name="farmLookupValue"
                       label="Farm Registration Number"
                       placeholder="e.g. P-0001"
-                      helperText="Enter the farm's registration number and choose Find - the animal details below open once the farm is found."
+                      helperText="Enter the farm's registration number and choose Find — the animal details below open once the farm is found."
                       value={farmLookupValue}
                       onChange={handleLookupChange}
                       onKeyDown={handleLookupKeyDown}
@@ -668,11 +738,26 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
                       name="earMark"
                       label="Ear Mark"
                       placeholder="e.g. EM-1024"
-                      helperText="The animal's unique tag. The system checks it for duplicates before saving."
+                      helperText="The animal's unique 5-digit tag number. The system checks it for duplicates before saving."
                       value={form.earMark}
                       onChange={handleChange}
                       error={errors.earMark}
                       required
+                      inputMode="numeric"
+                      maxLength={5}
+                      autoComplete="off"
+                      disabled={isSubmitting}
+                    />
+
+                    <TextField
+                      id="name"
+                      name="name"
+                      label="Animal Name"
+                      placeholder="e.g. Nandi"
+                      helperText="Optional."
+                      value={form.name}
+                      onChange={handleChange}
+                      error={errors.name}
                       disabled={isSubmitting}
                     />
 
@@ -731,7 +816,7 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
                         label="Breed"
                         hint="Required."
                         value={form.breed}
-                        onChange={handleChange}
+                        onChange={handleBreedChange}
                         options={BREED_OPTIONS}
                         disabled={isSubmitting}
                         className="animal-registration__breed-group"
@@ -742,6 +827,26 @@ export default function AnimalRegistrationPage({ user = { role: 'Technician' } }
                         </p>
                       )}
                     </div>
+
+                    {form.breed === 'Hybrid' && (
+                      <div className="animal-registration__radio-field animal-registration__radio-field--wide">
+                        <RadioGroup
+                          name="breedDetail"
+                          label="Breed Details"
+                          hint="Required for Hybrid animals."
+                          value={form.breedDetail}
+                          onChange={handleChange}
+                          options={BREED_DETAIL_OPTIONS}
+                          disabled={isSubmitting}
+                          className="animal-registration__breed-detail-group"
+                        />
+                        {errors.breedDetail && (
+                          <p className="animal-registration__field-error" role="alert">
+                            {errors.breedDetail}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </section>
 

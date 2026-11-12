@@ -6,7 +6,7 @@ import PasswordField from '../../components/ui/PasswordField';
 import Button from '../../components/ui/Button';
 import Alert from '../../components/ui/Alert';
 import './RegisterOfficerPage.css';
-import { createUser } from '../../api/usersApi';
+import {createUser} from '../../api/usersApi';
 
 const INITIAL_FORM = {
   fullName: '',
@@ -196,26 +196,15 @@ export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout
         const userData = {
           fullname: form.fullName,
           username: form.username,
-          nic: form.nicNumber,
+          nic: form.nic,
           email: form.email,
           role: form.role,
           password: form.confirmPassword
         }
 
-        console.log(userData)
-
-        createUser(userData)
-        .then(response => {
-          console.log(response);
-          // Success
-          setCreatedOfficer({ id: response.user.id, name: response.user.fullname, nicNumber: response.user.nicNumber, username: response.user.username, role: response.user.role });
-          setSubmitStatus('success');
-        
-        })
-        .catch(err => {
-          setErrors(err.message || 'Unable to create a user. Please try again.');
-        });
-
+        // Success
+        setCreatedOfficer({ id: response.id, name: response.name, nicNumber: response.nicNumber, username: response.username, role: response.role });
+        setSubmitStatus('success');
       } catch (err) {
         if (err.type === 'duplicate') {
           setErrors((prev) => ({ ...prev, [err.field]: err.message }));

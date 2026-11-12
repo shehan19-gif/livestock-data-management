@@ -1,0 +1,20 @@
+.user-report__table-scroll { overflow-x: auto; }
+.user-report__table { width: 100%; border-collapse: collapse; }
+.user-report__table thead th, .user-report__table tbody th, .user-report__table tbody td { padding: 0.75rem; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: middle; }
+.user-report__table thead th { font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); white-space: nowrap; }
+.user-report__name { font-weight: 600; }
+.user-report__role { font-weight: 600; font-size: var(--fs-caption); padding: 2px 8px; border-radius: 999px; }
+.user-report__role--admin { color: var(--color-primary); background: var(--color-primary-light); }
+.user-report__role--technician { color: var(--color-navy); background: var(--color-surface); border: 1px solid var(--color-border); }
+.user-report__more { margin-top: var(--space-md); display: flex; justify-content: center; }
+@media (max-width: 767px) {
+  .user-report__table-scroll { overflow: visible; }
+  .user-report__table, .user-report__table tbody { display: block; width: 100%; }
+  .user-report__table thead { display: none; }
+  .user-report__row { display: grid; grid-template-columns: 1fr; gap: 0.5rem; margin-bottom: 0.875rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+  .user-report__row:last-child { margin-bottom: 0; }
+  .user-report__table thead th, .user-report__table tbody th, .user-report__table tbody td { border-bottom: none; padding: 0; text-align: left; }
+  .user-report__name { font-size: 1.0625rem; padding-bottom: 0.5rem !important; margin-bottom: 0.25rem; border-bottom: 1px solid var(--color-border) !important; }
+  .user-report__cell { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); }
+  .user-report__cell::before { content: attr(data-label); font-size: var(--fs-caption); font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+}

@@ -123,6 +123,20 @@
   cursor: default;
 }
 
+/* Farmer ID field — sits above the lookup/resolved farm row in Section A,
+   so give it a small bottom gap using existing spacing tokens. */
+.animal-registration__readonly-field {
+  margin-bottom: var(--space-md, 1rem);
+}
+
+/* Breed Details (European / Indian) — two short options side-by-side at
+   tablet and up, mirroring the Breed group. */
+@media (min-width: 768px) {
+  .animal-registration__breed-detail-group .radio-group__options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 /* ── Section B: Animal Details ── */
 .animal-registration__fields-grid {
   display: grid;
@@ -411,7 +425,7 @@
   }
 
   .animal-registration__breed-group .radio-group__options {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .animal-registration__lookup-row {

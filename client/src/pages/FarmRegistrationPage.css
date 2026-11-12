@@ -202,6 +202,26 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Per-species total shown under each counts matrix ("Total cows" / "Total buffalos") */
+.counts-matrix__species-total {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+
+.counts-matrix__species-total-label {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary, #5b6660);
+}
+
+.counts-matrix__species-total-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #1f2a24);
+}
+
 /* ── Section C: For Office Use (tinted to distinguish system metadata) ── */
 .farm-registration__office-section {
   background: var(--color-primary-light, #e4eee9);
@@ -461,19 +481,6 @@
     font-weight: 700;
     color: var(--color-text-primary, #1f2a24);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  }
-}
-
-/* ── Cow / Buffalo picker goes side-by-side from 430px ──
-   The shared RadioGroup only goes 2-up at 540px, which leaves the two short
-   options stacked for the whole 430–539px range — inconsistent with the count
-   matrix above it, which is already 3-up per category card by then. Measured:
-   each option is still ~177px wide at 430px with a 48px minimum height, so the
-   44px touch-target floor is comfortably met. Travels with the page's 430px
-   tier (same value RegisterOfficerPage uses); the shared primitive is untouched. */
-@media (min-width: 430px) {
-  .farm-registration .radio-group__options {
-    grid-template-columns: 1fr 1fr;
   }
 }
 
