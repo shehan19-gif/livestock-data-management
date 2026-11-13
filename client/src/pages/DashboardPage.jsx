@@ -132,6 +132,33 @@ const MODULES = [
       </svg>
     ),
   },
+  {
+    id: 'manage-farms',
+    title: 'Manage Farms',
+    description: 'Find a farm, correct its details, and save.',
+    path: '/farms/manage',
+    adminOnly: false,
+    icon: (
+      <svg {...ICON_PROPS}>
+        <path d="M3 3h18v2H3V3z" />
+        <path d="M3 19h18v-2H3v2z" />
+        <path d="M7 7h10v10H7V7z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'manage-animals',
+    title: 'Manage Animals',
+    description: 'Find an animal, correct its details, and save.',
+    path: '/animals/manage',
+    adminOnly: false,
+    icon: (
+      <svg {...ICON_PROPS}>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </svg>
+    ),
+  },
 ];
 
 /**

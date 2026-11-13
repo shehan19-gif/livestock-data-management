@@ -1,0 +1,31 @@
+.user-report__caption { font-size: var(--fs-caption); color: var(--color-text-secondary); margin: 0 0 var(--space-md); }
+.user-report__head { display: flex; flex-direction: column; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.user-report__title { font-size: var(--fs-h2); margin: 0; font-family: var(--font-heading); }
+.user-report__sub { color: var(--color-text-secondary); margin: var(--space-xs) 0 0; }
+.user-report__filters-card { padding: var(--space-lg); margin-bottom: var(--space-lg); }
+.user-report__alert { margin-bottom: var(--space-lg); }
+.user-report__retry { background: none; border: none; color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 44px; }
+.user-report__stats { display: grid; grid-template-columns: 1fr; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.user-report__charts { display: grid; grid-template-columns: 1fr; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.user-report__charts > * { min-width: 0; }
+.user-report__empty { padding: var(--space-xl); text-align: center; color: var(--color-text-secondary); }
+.user-report__empty p { margin: 0; }
+.user-report__table-card { padding: var(--space-sm) var(--space-lg) var(--space-lg); }
+.user-report__table-title { font-size: var(--fs-body); font-family: var(--font-body); font-weight: 600; margin: var(--space-md) 0; }
+.user-report__chart-wrap { min-width: 0; }
+@media (max-width: 479px) {
+  .user-report__charts .report-chart__body { height: 200px; }
+}
+@media (min-width: 480px) and (max-width: 767px) {
+  .user-report__stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .user-report__head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .user-report__stats { grid-template-columns: repeat(3, 1fr); }
+  .user-report__charts { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .user-report__head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .user-report__stats { grid-template-columns: repeat(3, 1fr); }
+  .user-report__charts { grid-template-columns: repeat(2, 1fr); max-width: 960px; margin-left: auto; margin-right: auto; }
+}

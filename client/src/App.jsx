@@ -10,6 +10,11 @@ import DashboardPage from "./pages/DashboardPage";
 import FarmRegistrationPage from "./pages/FarmRegistrationPage";
 import AnimalRegistrationPage from "./pages/AnimalRegistrationPage";
 import AIActivityPage from "./pages/AIActivityPage";
+import FarmReportPage from "./pages/reports/FarmReportPage";
+import AnimalReportPage from "./pages/reports/AnimalReportPage";
+import AiReportPage from "./pages/reports/AiReportPage";
+import UserRegistrationReportPage from "./pages/reports/UserRegistrationReportPage";
+import ReportPlaceholderPage from "./pages/reports/ReportPlaceholderPage";
 import * as authApi from "./api/authApi";
 import "./theme.css";
 
@@ -69,7 +74,7 @@ export default function App() {
         const data = await authApi.getMe();
 
         if (!cancelled && data?.user) setUser(toSessionUser(data.user));
-      } catch {
+      } catch (err) {
         if (cancelled) return;
 
         if (err.status !== 401) {
@@ -81,7 +86,7 @@ export default function App() {
     })();
 
     return () => {
-      cancelled: true;
+      cancelled = true;
     };
   }, []);
 
@@ -208,6 +213,15 @@ export default function App() {
           }
         />
 
+
+
+
+
+
+
+
+
+
         {/* AI Activity — any authenticated user (Officer or Admin). Records one
             artificial insemination event: the animal is looked up first, then
             the technician, AI date, certificate and PUNGAWA references, plus the
@@ -223,7 +237,62 @@ export default function App() {
           }
         />
 
-        {/* Redirect root: authenticated users land on the dashboard */}
+        {/* Reports — any authenticated user. /reports redirects to farms;
+            animals + ai are placeholders until their reports are built. */}
+        <Route
+          path="/reports"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <Navigate to="/reports/farms" replace />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports/farms"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <FarmReportPage user={user} />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports/animals"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <AnimalReportPage user={user} />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports/ai"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <AiReportPage user={user} />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* User Registration report — Admin only. Backend already restricts the
+            user endpoints to Admins; this route mirrors that with AdminRoute. */}
+        <Route
+          path="/reports/users"
+          element={
+            <AdminRoute user={user}>
+              <AdminLayout user={user} onLogout={handleLogout}>
+                <UserRegistrationReportPage user={user} />
+              </AdminLayout>
+            </AdminRoute>
+          }
+        />
+
         <Route
           path="/"
           element={

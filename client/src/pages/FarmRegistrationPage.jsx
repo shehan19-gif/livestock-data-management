@@ -5,9 +5,9 @@ import TextField from '../components/ui/TextField';
 import Textarea from '../components/ui/Textarea';
 import Select from '../components/ui/Select';
 import Checkbox from '../components/ui/Checkbox';
-import RadioGroup from '../components/ui/RadioGroup';
 import Button from '../components/ui/Button';
 import Alert from '../components/ui/Alert';
+import { buildFarmPayload, createFarmer, normalizePhone } from '../api/farmersApi';
 import './FarmRegistrationPage.css';
 
 const INITIAL_FORM = {
@@ -22,14 +22,15 @@ const INITIAL_FORM = {
   farmRegNumber: '',
   officerName: '', // auto-filled from the signed-in user on mount
   dataEntered: false,
-  animalType: 'cow', // Cow or Buffalo — drives the counts-matrix labels
 };
 
 /**
- * ── Animal Registration section (merged from the old Animal Registration page) ──
- * Cow/Buffalo type choice + category × breed counts matrix. Row totals and the
- * grand total are derived during render (never stored in state); labels switch
- * between cow/buffalo via CATEGORY_LABELS keyed by animal type.
+ * ── Animal Registration section ──
+ * Two counts matrices — cows, then buffalos — are shown at once. Nothing is
+ * hidden and the user never picks an animal type first; they may fill in cows,
+ * buffalos, or both in one submission. Category × breed counts live in state
+ * per species; row totals, per-species totals and the grand total are derived
+ * during render (never stored).
  */
 const BREEDS = ['european', 'indian', 'local'];
 
@@ -41,28 +42,23 @@ const BREED_LABELS = {
 
 const CATEGORIES = ['milking', 'heifers', 'femaleCalves', 'male'];
 
-// "Milking cows" is the only category label that differs for buffaloes, but
-// every visible label is driven from this map so the whole section stays
-// data-driven (no scattered ternaries).
-const CATEGORY_LABELS = {
-  cow: {
-    milking: 'Milking cows',
-    heifers: 'Heifers',
-    femaleCalves: 'Female calves (under 1 year)',
-    male: 'Male animals',
-  },
-  buffalo: {
-    milking: 'Milking buffaloes',
-    heifers: 'Heifers',
-    femaleCalves: 'Female calves (under 1 year)',
-    male: 'Male animals',
-  },
+const COW_CATEGORY_LABELS = {
+  milking: 'Milking cows',
+  heifers: 'Heifers',
+  femaleCalves: 'Female calves (under 1 year)',
+  male: 'Male animals',
 };
 
-// Used in the success summary ("cow herd" / "buffalo herd").
-const ANIMAL_TYPE_NOUNS = {
-  cow: 'cow',
-  buffalo: 'buffalo',
+const BUFFALO_CATEGORY_LABELS = {
+  milking: 'Milking buffaloes',
+  heifers: 'Heifers',
+  femaleCalves: 'Female calves (under 1 year)',
+  male: 'Male animals',
+};
+
+const SPECIES_LABELS = {
+  cows: 'Cows',
+  buffalos: 'Buffalos',
 };
 
 function createInitialCounts() {
@@ -73,6 +69,9 @@ function createInitialCounts() {
     male: { european: '', indian: '', local: '' },
   };
 }
+
+/** NIC pattern the backend requires: 9 or 10 digits + V/X, or 12 digits. */
+const NIC_PATTERN = /^(\d{9,10}[VvXx]|\d{12})$/;
 
 /**
  * The 25 districts of Sri Lanka — a complete, stable, public dataset, so this
@@ -94,11 +93,11 @@ function validate(form, counts) {
     errors.farmerName = 'Name must be at least 2 characters.';
   }
 
-  // NIC — old 9-digit + V/X, or new 12-digit numeric (either accepted)
+  // NIC — backend format: 9 or 10 digits + V/X, or 12 digits (NIC_PATTERN)
   if (!form.nic.trim()) {
     errors.nic = 'NIC is required.';
-  } else if (!/^(\d{9}[VvXx]|\d{12})$/.test(form.nic.trim())) {
-    errors.nic = 'Enter a valid NIC number (9 digits + V/X or 12 digits).';
+  } else if (!NIC_PATTERN.test(form.nic.trim())) {
+    errors.nic = 'Enter a valid NIC number (9 or 10 digits + V/X, or 12 digits).';
   }
 
   // Farm Address
@@ -106,10 +105,11 @@ function validate(form, counts) {
     errors.farmAddress = 'Farm address is required.';
   }
 
-  // Contact Number — Sri Lankan mobile/landline (10 digits, optional leading 0)
+  // Contact Number — normalised (+94 → 0, spaces stripped) then exactly 10 digits
+  const normalizedPhone = normalizePhone(form.contactNumber.trim());
   if (!form.contactNumber.trim()) {
     errors.contactNumber = 'Contact number is required.';
-  } else if (!/^(?:\+94|0)[1-9]\d{8}$/.test(form.contactNumber.trim())) {
+  } else if (!/^\d{10}$/.test(normalizedPhone)) {
     errors.contactNumber = 'Enter a valid Sri Lankan phone number (e.g. 0771234567 or +94771234567).';
   }
 
@@ -138,21 +138,23 @@ function validate(form, counts) {
     errors.farmRegNumber = 'Farm registration number is required.';
   }
 
-  // Animal counts matrix — cells may be empty (treated as 0) but must be
-  // whole non-negative numbers when filled, and the submission must contain
-  // at least one animal (same rule as the old Animal Registration validation).
+  // Animal counts (both matrices) — cells may be empty (treated as 0) but must
+  // be whole non-negative numbers when filled, and the submission must contain
+  // at least one animal across the cows and buffalos matrices together.
   let anyCount = false;
-  CATEGORIES.forEach((cat) => {
-    BREEDS.forEach((breed) => {
-      const raw = counts[cat][breed];
-      const key = `${cat}.${breed}`;
-      if (raw === '' || raw === undefined || raw === null) return;
+  ['cows', 'buffalos'].forEach((species) => {
+    CATEGORIES.forEach((cat) => {
+      BREEDS.forEach((breed) => {
+        const raw = counts[species][cat][breed];
+        const key = `${species}.${cat}.${breed}`;
+        if (raw === '' || raw === undefined || raw === null) return;
 
-      if (!/^\d+$/.test(String(raw))) {
-        errors[key] = 'Enter a whole number (0 or more).';
-      } else if (parseInt(raw, 10) > 0) {
-        anyCount = true;
-      }
+        if (!/^\d+$/.test(String(raw))) {
+          errors[key] = 'Enter a whole number (0 or more).';
+        } else if (parseInt(raw, 10) > 0) {
+          anyCount = true;
+        }
+      });
     });
   });
 
@@ -179,9 +181,12 @@ export default function FarmRegistrationPage({ user = { role: 'Technician' } }) 
   const [confirmHint, setConfirmHint] = useState(false);
   const [createdFarm, setCreatedFarm] = useState(null);
 
-  // Animal Registration section state — same plain useState pattern as the
-  // farm fields; `animalType` lives in the flat form object above.
-  const [counts, setCounts] = useState(createInitialCounts);
+  // Animal Registration section state — counts per species, same plain
+  // useState pattern as the farm fields.
+  const [counts, setCounts] = useState({
+    cows: createInitialCounts(),
+    buffalos: createInitialCounts(),
+  });
 
   // Pre-fill the read-only Officer Name from the signed-in user's profile.
   // This is the only effect this page needs — run once on mount.
@@ -220,16 +225,16 @@ export default function FarmRegistrationPage({ user = { role: 'Technician' } }) 
     [updateField]
   );
 
-  const handleCountChange = useCallback((cat, breed, value) => {
+  const handleCountChange = useCallback((species, cat, breed, value) => {
     setCounts((prev) => ({
       ...prev,
-      [cat]: { ...prev[cat], [breed]: value },
+      [species]: { ...prev[species], [cat]: { ...prev[species][cat], [breed]: value } },
     }));
 
     // Clear the affected cell/form-level animal errors as soon as the user edits.
     setErrors((prev) => {
       const next = { ...prev };
-      delete next[`${cat}.${breed}`];
+      delete next[`${species}.${cat}.${breed}`];
       delete next.form;
       return next;
     });
@@ -250,12 +255,80 @@ export default function FarmRegistrationPage({ user = { role: 'Technician' } }) 
     return Number.isNaN(n) ? 0 : n;
   };
 
-  const rowTotal = (cat) =>
-    BREEDS.reduce((row, breed) => row + toInt(counts[cat][breed]), 0);
+  const rowTotal = (species, cat) =>
+    BREEDS.reduce((row, breed) => row + toInt(counts[species][cat][breed]), 0);
 
-  const grandTotal = CATEGORIES.reduce((sum, cat) => sum + rowTotal(cat), 0);
+  const speciesTotal = (species) =>
+    CATEGORIES.reduce((sum, cat) => sum + rowTotal(species, cat), 0);
 
-  const catLabel = (cat) => CATEGORY_LABELS[form.animalType][cat];
+  const totalCows = speciesTotal('cows');
+  const totalBuffalos = speciesTotal('buffalos');
+  const grandTotal = totalCows + totalBuffalos;
+
+  const catLabel = (species, cat) =>
+    (species === 'cows' ? COW_CATEGORY_LABELS : BUFFALO_CATEGORY_LABELS)[cat];
+
+  const renderMatrix = (species) => {
+    const labels = species === 'cows' ? COW_CATEGORY_LABELS : BUFFALO_CATEGORY_LABELS;
+
+    return (
+      <div className="farm-registration__matrix-scroll">
+        <table className="counts-matrix">
+          <thead>
+            <tr>
+              <th scope="col" className="counts-matrix__category-head">
+                Category
+              </th>
+              {BREEDS.map((breed) => (
+                <th key={breed} scope="col">
+                  {BREED_LABELS[breed]}
+                </th>
+              ))}
+              <th scope="col" className="counts-matrix__total-head">
+                Total
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {CATEGORIES.map((cat) => (
+              <tr key={cat}>
+                <th scope="row" className="counts-matrix__category-cell">
+                  {catLabel(species, cat)}
+                </th>
+                {BREEDS.map((breed) => {
+                  const cellId = `count-${species}-${cat}-${breed}`;
+                  const fieldError = errors[`${species}.${cat}.${breed}`];
+                  return (
+                    <td key={breed} className="counts-matrix__cell">
+                      <TextField
+                        id={cellId}
+                        name={cellId}
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        step={1}
+                        label={labels[cat]}
+                        aria-label={`${SPECIES_LABELS[species]}, ${catLabel(species, cat)}, ${BREED_LABELS[breed]}`}
+                        value={counts[species][cat][breed]}
+                        onChange={(e) => handleCountChange(species, cat, breed, e.target.value)}
+                        error={fieldError}
+                        disabled={isSubmitting}
+                        className="counts-matrix__input-field"
+                      />
+                    </td>
+                  );
+                })}
+                <td className="counts-matrix__total-cell">
+                  <span className="counts-matrix__total-mobile-label">Total</span>
+                  <strong className="counts-matrix__row-total-value">{rowTotal(species, cat)}</strong>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
 
   const handleSubmit = useCallback(
     async (e) => {
@@ -279,50 +352,49 @@ export default function FarmRegistrationPage({ user = { role: 'Technician' } }) 
       setSubmitStatus('idle');
 
       try {
-        // Simulated API call — replace with the real registration endpoint.
-        // The uniqueness check for the Farm Registration Number MUST stay
-        // server-side (never a client-side-only check), so the simulated
-        // response rejects here on a duplicate.
-        const response = await new Promise((resolve, reject) => {
-          setTimeout(() => {
-            const regNo = form.farmRegNumber.trim().toUpperCase();
-            if (regNo === 'P-0001') {
-              // Simulated duplicate already assigned in the paper register
-              reject({ type: 'duplicate', field: 'farmRegNumber', message: 'This registration number is already in use.' });
-            } else if (regNo === 'P-9999') {
-              // Simulated server / network failure
-              reject({ type: 'server', message: 'Unable to connect to the server. Please try again later.' });
-            } else {
-              resolve({
-                id: 'FARM-' + Date.now().toString().slice(-6),
-                farmRegNumber: form.farmRegNumber.trim(),
-                farmerName: form.farmerName.trim(),
-              });
-            }
-          }, 1500);
-        });
-
+        const payload = buildFarmPayload(form, counts);
+        const body = await createFarmer(payload);
+        const farmer = body.data;
         setCreatedFarm({
-          id: response.id,
-          farmRegNumber: response.farmRegNumber,
-          farmerName: response.farmerName,
-          animalType: form.animalType,
-          total: grandTotal,
+          id: farmer._id,
+          farmRegNumber: farmer.farmRegNumber,
+          farmerName: farmer.farmerName,
+          totalCows,
+          totalBuffalos,
+          totalAnimals: grandTotal,
         });
         setSubmitStatus('success');
       } catch (err) {
-        if (err.type === 'duplicate') {
-          // Field-level error on the Farm Registration Number itself
-          setErrors((prev) => ({ ...prev, [err.field]: err.message }));
+        // 401 — session expired (15-minute access token, no refresh endpoint).
+        // Same as the rest of the app: send the user to the login page.
+        if (err.status === 401) {
+          window.location.assign('/login');
+          return;
+        }
+
+        // 409 — registration number or NIC already exists → field-level error.
+        if (err.status === 409) {
+          const message = err.message || '';
+          const lower = message.toLowerCase();
+          if (lower.includes('nic')) {
+            setErrors((prev) => ({ ...prev, nic: message }));
+          } else if (lower.includes('registration') || lower.includes('reg')) {
+            setErrors((prev) => ({ ...prev, farmRegNumber: message }));
+          } else {
+            setServerError(message);
+            setSubmitStatus('error');
+          }
         } else {
-          setServerError(err.message || 'An unexpected error occurred. Please try again later.');
+          // 400 / 403 / 404 / 500 / network failure — the backend's message,
+          // or the existing generic message when the backend sent none.
+          setServerError(err.message || 'Unable to connect to the server. Please try again later.');
           setSubmitStatus('error');
         }
       } finally {
         setIsSubmitting(false);
       }
     },
-    [form, counts, grandTotal]
+    [form, counts, totalCows, totalBuffalos, grandTotal]
   );
 
   // Pressing Enter inside a text/select field should attempt submission even
@@ -344,7 +416,7 @@ export default function FarmRegistrationPage({ user = { role: 'Technician' } }) 
 
   const handleReset = useCallback(() => {
     setForm({ ...INITIAL_FORM, officerName: user?.name || '' });
-    setCounts(createInitialCounts());
+    setCounts({ cows: createInitialCounts(), buffalos: createInitialCounts() });
     setErrors({});
     setSubmitStatus('idle');
     setServerError('');
@@ -376,11 +448,9 @@ export default function FarmRegistrationPage({ user = { role: 'Technician' } }) 
                 <strong>Farmer name:</strong> {createdFarm.farmerName}
               </p>
               <p className="farm-registration__success-detail">
-                <strong>
-                  {createdFarm.total} {createdFarm.total === 1 ? 'animal' : 'animals'}
-                </strong>{' '}
-                registered to <strong>Farm {createdFarm.farmRegNumber}</strong> for{' '}
-                {createdFarm.farmerName} ({ANIMAL_TYPE_NOUNS[createdFarm.animalType]} herd).
+                <strong>{createdFarm.totalCows}</strong> cows,{' '}
+                <strong>{createdFarm.totalBuffalos}</strong> buffalos —{' '}
+                <strong>{createdFarm.totalAnimals}</strong> animals in total
               </p>
             </Alert>
             <div className="farm-registration__success-actions">
@@ -525,109 +595,37 @@ export default function FarmRegistrationPage({ user = { role: 'Technician' } }) 
               <h3 id="animal-registration-heading" className="farm-registration__section-heading">
                 Animal Registration
               </h3>
+              <p className="farm-registration__step-hint">
+                Enter the number of animals in each category and breed. Fill in cows, buffalos, or both. Cells left empty are not submitted.
+              </p>
 
-              {/* Step A — Animal type */}
-              <div className="farm-registration__animal-step" aria-labelledby="animal-type-heading">
-                <h4 id="animal-type-heading" className="farm-registration__step-heading">
-                  Animal Type
-                </h4>
-                <RadioGroup
-                  name="animalType"
-                  label="Choose the type of animal you are registering"
-                  value={form.animalType}
-                  onChange={handleChange}
-                  options={[
-                    {
-                      value: 'cow',
-                      label: 'Cow',
-                      hint: 'Dairy and beef cattle',
-                    },
-                    {
-                      value: 'buffalo',
-                      label: 'Buffalo',
-                      hint: 'Water buffalo',
-                    },
-                  ]}
-                  disabled={isSubmitting}
-                />
-              </div>
-
-              {/* Step B — Counts matrix */}
-              <div className="farm-registration__animal-step" aria-labelledby="counts-heading">
-                <h4 id="counts-heading" className="farm-registration__step-heading">
-                  Animal Counts by Category and Breed
-                </h4>
-                <p className="farm-registration__step-hint">
-                  Enter the number of animals in each category and breed for this farm. Empty cells
-                  count as 0 — the whole herd is submitted together.
+              {errors.form && (
+                <p className="farm-registration__form-error" role="alert">
+                  {errors.form}
                 </p>
+              )}
 
-                {errors.form && (
-                  <p className="farm-registration__form-error" role="alert">
-                    {errors.form}
-                  </p>
-                )}
-
-                <div className="farm-registration__matrix-scroll">
-                  <table className="counts-matrix">
-                    <thead>
-                      <tr>
-                        <th scope="col" className="counts-matrix__category-head">
-                          Category
-                        </th>
-                        {BREEDS.map((breed) => (
-                          <th key={breed} scope="col">
-                            {BREED_LABELS[breed]}
-                          </th>
-                        ))}
-                        <th scope="col" className="counts-matrix__total-head">
-                          Total
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {CATEGORIES.map((cat) => (
-                        <tr key={cat}>
-                          <th scope="row" className="counts-matrix__category-cell">
-                            {catLabel(cat)}
-                          </th>
-                          {BREEDS.map((breed) => {
-                            const cellId = `count-${cat}-${breed}`;
-                            const fieldError = errors[`${cat}.${breed}`];
-                            return (
-                              <td key={breed} className="counts-matrix__cell">
-                                <TextField
-                                  id={cellId}
-                                  type="number"
-                                  inputMode="numeric"
-                                  min={0}
-                                  step={1}
-                                  label={BREED_LABELS[breed]}
-                                  aria-label={`${catLabel(cat)}, ${BREED_LABELS[breed]}`}
-                                  value={counts[cat][breed]}
-                                  onChange={(e) => handleCountChange(cat, breed, e.target.value)}
-                                  error={fieldError}
-                                  disabled={isSubmitting}
-                                  className="counts-matrix__input-field"
-                                />
-                              </td>
-                            );
-                          })}
-                          <td className="counts-matrix__total-cell">
-                            <span className="counts-matrix__total-mobile-label">Total</span>
-                            <strong className="counts-matrix__row-total-value">{rowTotal(cat)}</strong>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <p className="counts-matrix__grand-total">
-                  <span className="counts-matrix__grand-total-label">Total animals in this submission</span>
-                  <strong className="counts-matrix__grand-total-value">{grandTotal}</strong>
+              <div className="farm-registration__animal-step" aria-labelledby="cows-heading">
+                <h4 id="cows-heading" className="farm-registration__step-heading">Cows</h4>
+                {renderMatrix('cows')}
+                <p className="counts-matrix__species-total">
+                  <span className="counts-matrix__species-total-label">Total cows</span>
+                  <strong className="counts-matrix__species-total-value">{totalCows}</strong>
                 </p>
               </div>
+              <div className="farm-registration__animal-step" aria-labelledby="buffalos-heading">
+                <h4 id="buffalos-heading" className="farm-registration__step-heading">Buffalos</h4>
+                {renderMatrix('buffalos')}
+                <p className="counts-matrix__species-total">
+                  <span className="counts-matrix__species-total-label">Total buffalos</span>
+                  <strong className="counts-matrix__species-total-value">{totalBuffalos}</strong>
+                </p>
+              </div>
+
+              <p className="counts-matrix__grand-total">
+                <span className="counts-matrix__grand-total-label">Total animals in this submission</span>
+                <strong className="counts-matrix__grand-total-value">{grandTotal}</strong>
+              </p>
             </section>
 
             {/* ── Section C: For Office Use ── */}

@@ -1,0 +1,30 @@
+﻿.ai-report__caption { font-size: var(--fs-caption); color: var(--color-text-secondary); margin: 0 0 var(--space-md); }
+.ai-report__head { display: flex; flex-direction: column; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.ai-report__title { font-size: var(--fs-h2); margin: 0; font-family: var(--font-heading); }
+.ai-report__sub { color: var(--color-text-secondary); margin: var(--space-xs) 0 0; }
+.ai-report__filters-card { padding: var(--space-lg); margin-bottom: var(--space-lg); }
+.ai-report__alert { margin-bottom: var(--space-lg); }
+.ai-report__retry { background: none; border: none; color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 44px; }
+.ai-report__stats { display: grid; grid-template-columns: 1fr; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.ai-report__charts { display: grid; grid-template-columns: 1fr; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.ai-report__charts > * { min-width: 0; }
+.ai-report__empty { padding: var(--space-xl); text-align: center; color: var(--color-text-secondary); }
+.ai-report__empty p { margin: 0; }
+.ai-report__table-card { padding: var(--space-sm) var(--space-lg) var(--space-lg); }
+.ai-report__table-title { font-size: var(--fs-body); font-family: var(--font-body); font-weight: 600; margin: var(--space-md) 0; }
+.ai-report__gender-line { font-size: var(--fs-caption); color: var(--color-text-secondary); margin: var(--space-sm) 0 0; }
+.ai-report__chart-wrap { min-width: 0; }
+@media (max-width: 479px) {
+  .ai-report__charts .report-chart__body { height: 200px; }
+}
+@media (min-width: 480px) and (max-width: 767px) {
+  .ai-report__stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 768px) {
+  .ai-report__head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .ai-report__stats { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1024px) {
+  .ai-report__charts { grid-template-columns: repeat(2, 1fr); max-width: 960px; margin-left: auto; margin-right: auto; }
+  .ai-report__charts > :first-child { grid-column: 1 / -1; }
+}

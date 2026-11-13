@@ -1,0 +1,30 @@
+.animal-report__caption { font-size: var(--fs-caption); color: var(--color-text-secondary); margin: 0 0 var(--space-md); }
+.animal-report__head { display: flex; flex-direction: column; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.animal-report__title { font-size: var(--fs-h2); margin: 0; font-family: var(--font-heading); }
+.animal-report__sub { color: var(--color-text-secondary); margin: var(--space-xs) 0 0; }
+.animal-report__filters-card { padding: var(--space-lg); margin-bottom: var(--space-lg); }
+.animal-report__alert { margin-bottom: var(--space-lg); }
+.animal-report__retry { background: none; border: none; color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 44px; }
+.animal-report__stats { display: grid; grid-template-columns: 1fr; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.animal-report__charts { display: grid; grid-template-columns: 1fr; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.animal-report__charts > * { min-width: 0; }
+.animal-report__empty { padding: var(--space-xl); text-align: center; color: var(--color-text-secondary); }
+.animal-report__empty p { margin: 0; }
+.animal-report__table-card { padding: var(--space-sm) var(--space-lg) var(--space-lg); }
+.animal-report__table-title { font-size: var(--fs-body); font-family: var(--font-body); font-weight: 600; margin: var(--space-md) 0; }
+.animal-report__gender-line { font-size: var(--fs-caption); color: var(--color-text-secondary); margin: var(--space-sm) 0 0; }
+.animal-report__chart-wrap { min-width: 0; }
+@media (max-width: 479px) {
+  .animal-report__charts .report-chart__body { height: 200px; }
+}
+@media (min-width: 480px) and (max-width: 767px) {
+  .animal-report__stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 768px) {
+  .animal-report__head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .animal-report__stats { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1024px) {
+  .animal-report__charts { grid-template-columns: repeat(2, 1fr); max-width: 960px; margin-left: auto; margin-right: auto; }
+  .animal-report__charts > :first-child { grid-column: 1 / -1; }
+}

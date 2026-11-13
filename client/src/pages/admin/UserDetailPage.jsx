@@ -10,9 +10,16 @@ import useDeleteUser from './useDeleteUser';
 import * as usersApi from '../../api/usersApi';
 import './UserDetailPage.css';
 
-/*
-
-*/
+/**
+ * UserDetailPage — View B: read/edit a single account, reached from the list
+ * or via /admin/users/:id.
+ *
+ * Read-mode first (never a form straight away). "Edit" reveals the same fields
+ * as a form; on save only the changed fields are sent to PUT /users/update/:id.
+ * The Admin's own record has its Role field disabled and its Delete action
+ * disabled — mirroring the backend's `403 changing own role` / `403 deleting
+ * own account` safeguards so the error is caught client-side.
+ */
 
 const ROLE_OPTIONS = [
   { value: 'Admin', label: 'Admin' },
@@ -67,7 +74,7 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
   const [notFound, setNotFound] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [form, setForm] = useState({ fullname: '', username: '', nic: '', email: '', role: '' });
+  const [form, setForm] = useState({ username: '', email: '', role: '' });
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -124,9 +131,7 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
   // ----- Derived: is there anything to save? -----
   const hasChanges = useMemo(() => {
     if (!account) return false;
-    if (form.fullname.trim() !== (account.fullname ?? '')) return true;
     if (form.username.trim() !== (account.username ?? '')) return true;
-    if (form.nic.trim() !== (account.nic ?? '')) return true;
     if (form.email.trim() !== (account.email ?? '')) return true;
     if (!isSelf && form.role !== (account.role ?? '')) return true;
     return false;
@@ -163,9 +168,7 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
   const startEdit = useCallback(() => {
     if (!account) return;
     setForm({
-      fullname: account.fullname ?? '',
       username: account.username ?? '',
-      nic: account.nic ?? '',
       email: account.email ?? '',
       role: account.role ?? '',
     });
@@ -191,14 +194,8 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
 
       // Build the request body from ONLY the fields that actually changed.
       const changed = {};
-      if (form.fullname.trim() !== (account.fullname ?? '')) {
-        changed.fullname = form.fullname.trim();
-      }
       if (form.username.trim() !== (account.username ?? '')) {
         changed.username = form.username.trim();
-      }
-      if (form.nic.trim() !== (account.nic ?? '')) {
-        changed.nic = form.nic.trim();
       }
       if (form.email.trim() !== (account.email ?? '')) {
         changed.email = form.email.trim();
@@ -225,7 +222,7 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
           if (field) {
             setFieldErrors({ [field]: err.message });
           } else {
-            setServerError(err.message || 'That username or email or nic is already taken.');
+            setServerError(err.message || 'That username or email is already taken.');
           }
         } else if (err.status === 404) {
           setNotFound(true);
@@ -316,7 +313,7 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
             {account.username || 'Account'}
           </h2>
           <p className="user-detail__subtext">
-            View or update this account details.
+            View or update this account&rsquo;s details.
           </p>
         </div>
 
@@ -332,16 +329,8 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
             <div className="user-detail__read">
               <dl className="user-detail__fields">
                 <div className="user-detail__field">
-                  <dt className="user-detail__label">Full Name</dt>
-                  <dd className="user-detail__value">{account.fullname || '—'}</dd>
-                </div>
-                <div className="user-detail__field">
                   <dt className="user-detail__label">Username</dt>
                   <dd className="user-detail__value">{account.username || '—'}</dd>
-                </div>
-                <div className="user-detail__field">
-                  <dt className="user-detail__label">NIC</dt>
-                  <dd className="user-detail__value">{account.nic || '—'}</dd>
                 </div>
                 <div className="user-detail__field">
                   <dt className="user-detail__label">Email</dt>
@@ -405,32 +394,12 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
             <form className="user-detail__form" onSubmit={handleSubmit} noValidate>
               <div className="user-detail__form-grid">
                 <TextField
-                  id="edit-fullname"
-                  name="fullname"
-                  label="Full Name"
-                  value={form.fullname}
-                  onChange={handleChange}
-                  error={fieldErrors.fullname}
-                  required
-                  disabled={isSubmitting}
-                />
-                <TextField
                   id="edit-username"
                   name="username"
                   label="Username"
                   value={form.username}
                   onChange={handleChange}
                   error={fieldErrors.username}
-                  required
-                  disabled={isSubmitting}
-                />
-                <TextField
-                  id="edit-nic"
-                  name="nic"
-                  label="NIC"
-                  value={form.nic}
-                  onChange={handleChange}
-                  error={fieldErrors.nic}
                   required
                   disabled={isSubmitting}
                 />
