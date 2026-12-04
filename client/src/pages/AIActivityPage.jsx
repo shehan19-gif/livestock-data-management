@@ -504,7 +504,7 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
                   <div className="ai-activity__lookup-row ai-activity__span-all">
                     <TextField
                       id="animalIdInput"
-                      label="Animal ID"
+                      label="Ear Mark (Animal ID)"
                       placeholder="e.g. 00001"
                       helperText="Enter the animal's ID (ear mark) and choose Find — the rest of the form opens once the animal is found."
                       value={animalId}
