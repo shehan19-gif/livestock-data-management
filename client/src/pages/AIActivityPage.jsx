@@ -7,6 +7,7 @@ import RadioGroup from '../components/ui/RadioGroup';
 import Checkbox from '../components/ui/Checkbox';
 import Button from '../components/ui/Button';
 import Alert from '../components/ui/Alert';
+import { searchAnimalsByEarMark, buildAiPayload, createAiRecord } from '../api/aiApi';
 import './AIActivityPage.css';
 
 /**
@@ -38,23 +39,6 @@ const PAST_BIRTH_GENDER_OPTIONS = [
   { value: 'female', label: 'Female' },
 ];
 
-// TODO: replace with a real API call — temporary mock animals for testing the
-// lookup flow without a backend. `farmerId` uses the same identifier style as
-// AnimalRegistrationPage's MOCK_FARMS (the farm registration number, e.g.
-// P-0001), so the two mock datasets are consistent across pages. EM-1024 and
-// EM-1030 deliberately share one farmer, so an auto-filled Farmer ID can be
-// seen resolving to the same farmer for more than one animal.
-const MOCK_ANIMALS = [
-  { animalId: 'EM-1024', farmerId: 'P-0001' }, // W. A. S. Perera
-  { animalId: 'EM-1025', farmerId: 'P-0002' }, // K. D. Silva
-  { animalId: 'EM-1030', farmerId: 'P-0001' }, // W. A. S. Perera
-];
-
-// Sentinels for the simulated certificate uniqueness check / server failure
-// (same idea as the Farm and Animal Registration pages' simulated responses).
-const DUPLICATE_CERTIFICATE_SENTINEL = 'AI-0001';
-const SUBMIT_SERVER_FAILURE_SENTINEL = 'AI-9999';
-
 /**
  * Today as a local `YYYY-MM-DD` string (not toISOString(), which is UTC and can
  * be a day ahead for early-morning local times in Sri Lanka), so it compares
@@ -66,28 +50,6 @@ function todayISO() {
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
   return `${now.getFullYear()}-${month}-${day}`;
-}
-
-/**
- * Temporary animal lookup against MOCK_ANIMALS — this is what the "Find" button
- * searches. Keeps the async shape of the real endpoint it stands in for, plus a
- * short artificial delay so the button's loading state is visible and testable:
- *   TODO: replace with a real API call, e.g. GET /api/animals/:animalId
- * Resolves `null` when no animal matches (the page then shows its "No animal
- * found with this ID" field error). The owning farmer rides along on the record
- * so the Farmer ID can be auto-filled.
- */
-function lookupAnimal(animalId) {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const searchValue = animalId.trim();
-      const foundAnimal = MOCK_ANIMALS.find(
-        (a) => a.animalId.toLowerCase() === searchValue.toLowerCase()
-      );
-
-      resolve(foundAnimal || null);
-    }, 800);
-  });
 }
 
 /**
@@ -147,46 +109,19 @@ function validate(form, isAnimalResolved) {
   return errors;
 }
 
-/**
- * Simulated AI-activity submission — replace with a real POST. The certificate
- * uniqueness check MUST stay server-side (never a client-side-only check), so
- * the simulated response rejects on a duplicate certificate number.
- */
-function recordAiActivity(payload) {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      const certificate = payload.certificateNumber.toUpperCase();
-
-      if (certificate === DUPLICATE_CERTIFICATE_SENTINEL) {
-        reject({
-          type: 'duplicate',
-          field: 'certificateNumber',
-          message: 'This AI certificate number is already recorded.',
-        });
-        return;
-      }
-
-      if (certificate === SUBMIT_SERVER_FAILURE_SENTINEL) {
-        reject({ type: 'server', message: 'Unable to connect to the server. Please try again later.' });
-        return;
-      }
-
-      resolve({
-        id: 'AI-' + Date.now().toString().slice(-6),
-        animalId: payload.animalId,
-        certificateNumber: payload.certificateNumber,
-      });
-    }, 1500);
-  });
-}
-
 export default function AIActivityPage({ user = { role: 'Technician' } }) {
   const navigate = useNavigate();
 
   // ── Animal lookup / identity ──
   const [animalId, setAnimalId] = useState('');
   const [animalLookupStatus, setAnimalLookupStatus] = useState('idle'); // 'idle' | 'searching' | 'found' | 'not-found'
-  const [farmerId, setFarmerId] = useState('');
+  const [farmerId, setFarmerId] = useState(''); // displayed: the farm registration number
+  const [farmerName, setFarmerName] = useState('');
+  // The resolved animal record from the API (its _id / farmerId._id go into the
+  // request body), and the exact ear-mark matches when more than one farmer has
+  // an animal with the typed ear mark.
+  const [resolvedAnimal, setResolvedAnimal] = useState(null);
+  const [animalMatches, setAnimalMatches] = useState([]);
 
   // ── Flat form object for the officer-entered AI fields ──
   const [form, setForm] = useState({ ...INITIAL_FORM });
@@ -258,8 +193,27 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
   );
 
   // ── Animal lookup ──
+  // Resolve one API animal record into the page's identity state.
+  const resolveAnimal = useCallback((animal) => {
+    const farmer = animal?.farmerId && typeof animal.farmerId === 'object' ? animal.farmerId : null;
+    setResolvedAnimal(animal);
+    setAnimalMatches([]);
+    setAnimalId(animal.earMark);
+    setFarmerId(farmer?.farmRegNumber || '');
+    setFarmerName(farmer?.farmerName || '');
+    setAnimalLookupStatus('found');
+  }, []);
+
+  const clearAnimalIdentity = useCallback(() => {
+    setResolvedAnimal(null);
+    setAnimalMatches([]);
+    setFarmerId('');
+    setFarmerName('');
+  }, []);
+
   const handleAnimalIdChange = useCallback((e) => {
     setAnimalId(e.target.value);
+    clearAnimalIdentity();
     setAnimalLookupStatus('idle');
     setErrors((prev) => {
       if (!prev.animalId) return prev;
@@ -267,7 +221,7 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
       delete next.animalId;
       return next;
     });
-  }, []);
+  }, [clearAnimalIdentity]);
 
   // Enter inside the Animal ID field runs the lookup instead of submitting.
   const handleFindAnimal = useCallback(async () => {
@@ -286,29 +240,43 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
     });
     setAnimalLookupStatus('searching');
     setServerError('');
+    clearAnimalIdentity();
 
     try {
-      const animal = await lookupAnimal(value);
+      // Exact (case-insensitive) ear-mark matches only; a 404 resolves to [].
+      const matches = await searchAnimalsByEarMark(value);
 
-      if (!animal) {
+      if (matches.length === 0) {
         // Field-level error on the Animal ID itself; the rest of the form stays
         // hidden because no animal is resolved.
         setAnimalLookupStatus('not-found');
-        setFarmerId('');
         setErrors((prev) => ({ ...prev, animalId: 'No animal found with this ID.' }));
         return;
       }
 
-      setAnimalId(animal.animalId);
-      setFarmerId(animal.farmerId);
-      setAnimalLookupStatus('found');
+      if (matches.length === 1) {
+        resolveAnimal(matches[0]);
+        return;
+      }
+
+      // Ear marks are unique per farmer only — let the officer pick the farmer.
+      setAnimalMatches(matches);
+      setAnimalLookupStatus('idle');
     } catch (err) {
-      // Left in place for the real endpoint: the MOCK_ANIMALS lookup above never
-      // rejects, so this branch only triggers once lookupAnimal is a real fetch.
+      // 401 / 403 / 500 / network — the server message is shown verbatim.
       setAnimalLookupStatus('idle');
       setServerError(err.message || 'Unable to connect to the server. Please try again later.');
     }
-  }, [animalId]);
+  }, [animalId, clearAnimalIdentity, resolveAnimal]);
+
+  // Picking one of several exact ear-mark matches resolves that animal.
+  const handleMatchPick = useCallback(
+    (e) => {
+      const picked = animalMatches.find((a) => a._id === e.target.value);
+      if (picked) resolveAnimal(picked);
+    },
+    [animalMatches, resolveAnimal]
+  );
 
   // Enter inside the Animal ID field runs the lookup instead of submitting the
   // form (mirrors the farm lookup on Animal Registration).
@@ -326,17 +294,17 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
   // identity is cleared — the entered AI fields are kept.
   const handleChangeAnimal = useCallback(() => {
     setAnimalId('');
-    setFarmerId('');
+    clearAnimalIdentity();
     setAnimalLookupStatus('idle');
     setErrors((prev) => {
       const next = { ...prev };
       delete next.animalId;
       return next;
     });
-  }, []);
+  }, [clearAnimalIdentity]);
 
   // ── Derived during render, never stored in state ──
-  const isAnimalResolved = animalLookupStatus === 'found';
+  const isAnimalResolved = animalLookupStatus === 'found' && Boolean(resolvedAnimal);
 
   // The calf gender is only usable once a past birth date exists (derived
   // condition, exactly like Gender → Category on Animal Registration).
@@ -387,37 +355,31 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
       setSubmitStatus('idle');
 
       try {
-        const response = await recordAiActivity({
-          animalId,
-          farmerId,
-          technicianId: form.technicianId.trim(),
-          aiDate: form.aiDate,
-          certificateNumber: form.certificateNumber.trim(),
-          pungawaNumber: form.pungawaNumber.trim(),
-          pastBirthDate: form.pastBirthDate,
-          pastBirthGender: form.pastBirthGender,
-          officerName,
-        });
+        // Technician ID and Officer Name stay on screen but are not sent — the
+        // server is assumed to set the technician from the logged-in user.
+        const body = buildAiPayload(form, resolvedAnimal);
+        const res = await createAiRecord(body);
 
         setRecordedActivity({
-          id: response.id,
-          animalId: response.animalId,
-          certificateNumber: response.certificateNumber,
+          id: res?.data?._id ?? res?.data?.id ?? null,
+          animalId,
+          certificateNumber: form.certificateNumber.trim(),
         });
         setSubmitStatus('success');
       } catch (err) {
-        if (err.type === 'duplicate') {
-          // Field-level error on the certificate number itself
-          setErrors((prev) => ({ ...prev, [err.field]: err.message }));
+        if (err.status === 409) {
+          // Duplicate certificate number — field-level error with the server message
+          setErrors((prev) => ({ ...prev, certificateNumber: err.message }));
         } else {
-          setServerError(err.message || 'An unexpected error occurred. Please try again later.');
+          // 400 / 403 / 500 / network — the server message is shown verbatim
+          setServerError(err.message);
           setSubmitStatus('error');
         }
       } finally {
         setIsSubmitting(false);
       }
     },
-    [form, animalId, farmerId, officerName, isAnimalResolved]
+    [form, animalId, resolvedAnimal, isAnimalResolved]
   );
 
   // Pressing Enter inside a text/date field should attempt submission even though
@@ -444,7 +406,7 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
    */
   const handleReset = useCallback(() => {
     setAnimalId('');
-    setFarmerId('');
+    clearAnimalIdentity();
     setAnimalLookupStatus('idle');
     setForm({ ...INITIAL_FORM });
     setErrors({});
@@ -452,7 +414,7 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
     setServerError('');
     setConfirmHint(false);
     setRecordedActivity(null);
-  }, []);
+  }, [clearAnimalIdentity]);
 
   const handleBackToDashboard = useCallback(() => {
     navigate('/dashboard');
@@ -566,6 +528,23 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
                   </div>
                 )}
 
+                {/* More than one farmer has an animal with this ear mark — the
+                    officer picks the right one before the form opens. */}
+                {!isAnimalResolved && animalMatches.length > 1 && (
+                  <div className="ai-activity__radio-field ai-activity__span-all">
+                    <RadioGroup
+                      name="animalMatch"
+                      label="More than one farmer has an animal with this ear mark — choose the farmer"
+                      value=""
+                      onChange={handleMatchPick}
+                      options={animalMatches.map((a) => ({
+                        value: a._id,
+                        label: `${a.farmerId?.farmRegNumber ?? ''} — ${a.farmerId?.farmerName ?? ''}`,
+                      }))}
+                    />
+                  </div>
+                )}
+
                 {isAnimalResolved && (
                   <TextField
                     id="farmerId"
@@ -573,7 +552,11 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
                     value={farmerId}
                     readOnly
                     aria-readonly="true"
-                    helperText="The owning farmer, taken from the animal's record."
+                    helperText={
+                      farmerName
+                        ? `${farmerName} — the owning farmer, taken from the animal's record.`
+                        : "The owning farmer, taken from the animal's record."
+                    }
                     className="ai-activity__readonly-field"
                   />
                 )}

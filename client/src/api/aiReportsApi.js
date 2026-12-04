@@ -1,5 +1,12 @@
-﻿// TODO: replace with real API call to the AI activity report endpoints (monthly and
-// yearly), mapping the response into this normalized shape.
+// AI activity report data. Two paths, chosen by USE_REAL_API:
+//   false → the seeded mock below (what the page shows today)
+//   true  → GET /api/reports/ai/monthly | /yearly (Admin + Technician), mapped
+//           into the same normalized shape by normalizeAiReport().
+// The guide documents the routes but NOT their query params or response shape,
+// so the real path is written defensively and everything about it is ASSUMED.
+import { apiRequest } from './client';
+
+const USE_REAL_API = false; // TODO: set true once the backend confirms the report query params and response shape
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -129,7 +136,113 @@ function generateYearly(year) {
   return derive(activities, { type: 'yearly', month: null, year }, ts);
 }
 
+// ── Real API path (behind USE_REAL_API) ──────────────────────────────────
+
+function pickString(...values) {
+  for (const v of values) {
+    if (v !== undefined && v !== null && String(v).trim() !== '') return String(v);
+  }
+  return '';
+}
+
+function toDateOnly(value) {
+  if (!value) return null;
+  const str = String(value);
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+  const d = new Date(str);
+  if (Number.isNaN(d.getTime())) return null;
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+function emptySeries(type, month, year) {
+  return type === 'monthly'
+    ? Array.from({ length: daysInMonth(year, month) }, (_, i) => ({ label: String(i + 1), count: 0 }))
+    : MONTHS_SHORT.map((l) => ({ label: l, count: 0 }));
+}
+
+/**
+ * Raw report response → the normalized shape the page, table and Excel export
+ * already use: { period, totalActivities, timeSeries, byTechnician, byPungawa,
+ * activities }.
+ *
+ * ASSUMED — not confirmed by backend. The list is taken from raw.data,
+ * raw.records, or raw itself when it is an array; each record's field names are
+ * guessed from the AI create body and the animal API (populated animalId /
+ * farmerId objects are accepted). Every figure is computed here from the
+ * records — backend aggregates are ignored — and every day / month of the
+ * period is kept, including zeros. Records outside the requested period are
+ * dropped.
+ */
+export function normalizeAiReport(raw, { type, month, year }) {
+  const list = Array.isArray(raw)
+    ? raw
+    : Array.isArray(raw?.data)
+      ? raw.data
+      : Array.isArray(raw?.records)
+        ? raw.records
+        : Array.isArray(raw?.data?.records)
+          ? raw.data.records
+          : [];
+
+  const activities = list
+    .map((r) => {
+      const animal = r?.animalId && typeof r.animalId === 'object' ? r.animalId : null;
+      const farmer = r?.farmerId && typeof r.farmerId === 'object'
+        ? r.farmerId
+        : animal?.farmerId && typeof animal.farmerId === 'object' ? animal.farmerId : null;
+      const technician = r?.technicianId && typeof r.technicianId === 'object' ? r.technicianId : null;
+      const aiDate = toDateOnly(r?.aiDate ?? r?.date);
+      return {
+        certificateNumber: pickString(r?.certificateNumber, r?.aiCertificateNumber),
+        animalId: pickString(animal?.earMark, r?.earMark, animal?._id, r?.animalId),
+        farmerId: pickString(farmer?.farmRegNumber, r?.farmRegNumber, farmer?._id, r?.farmerId),
+        technicianId: pickString(technician?.officerNumber, technician?.technicianId, technician?._id, r?.technicianId),
+        officerName: pickString(technician?.name, r?.officerName),
+        pungawaNumber: pickString(r?.pungawaNumber),
+        aiDate,
+        pastBirthDate: toDateOnly(r?.pastBirthDate),
+        pastBirthGender: r?.pastBirthGender ? String(r.pastBirthGender).toLowerCase() : null,
+        recordedAt: pickString(r?.createdAt, r?.recordedAt, aiDate),
+      };
+    })
+    .filter((a) => {
+      if (!a.aiDate) return false;
+      if (parseInt(a.aiDate.slice(0, 4), 10) !== year) return false;
+      return type !== 'monthly' || parseInt(a.aiDate.slice(5, 7), 10) === month;
+    });
+
+  activities.sort((a, b) => a.aiDate.localeCompare(b.aiDate) || a.certificateNumber.localeCompare(b.certificateNumber));
+
+  const timeSeries = emptySeries(type, month, year);
+  activities.forEach((a) => {
+    const idx = type === 'monthly'
+      ? parseInt(a.aiDate.slice(8, 10), 10) - 1
+      : parseInt(a.aiDate.slice(5, 7), 10) - 1;
+    if (timeSeries[idx]) timeSeries[idx].count += 1;
+  });
+
+  return derive(activities, { type, month: type === 'monthly' ? month : null, year }, timeSeries);
+}
+
+async function getAiReportFromApi({ type, month, year }) {
+  // ASSUMED query params — not confirmed by backend ("likely month / year").
+  const path = type === 'monthly'
+    ? `/reports/ai/monthly?month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`
+    : `/reports/ai/yearly?year=${encodeURIComponent(year)}`;
+  try {
+    const raw = await apiRequest(path, { method: 'GET' });
+    return normalizeAiReport(raw, { type, month, year });
+  } catch (err) {
+    if (err.status === 404) return normalizeAiReport([], { type, month, year });
+    throw err;
+  }
+}
+
+// ── Public entry point ───────────────────────────────────────────────────
+
 export async function getAiReport({ type, month, year }) {
+  if (USE_REAL_API) return getAiReportFromApi({ type, month, year });
+
   await new Promise((resolve) => setTimeout(resolve, 700));
   if (FORCE_ERROR || (type === ERROR_FILTER.type && month === ERROR_FILTER.month && year === ERROR_FILTER.year)) {
     throw { status: 500, message: 'Failed to load the AI activity report. Please try again.' };

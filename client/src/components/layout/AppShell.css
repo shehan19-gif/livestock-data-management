@@ -147,6 +147,81 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
+/* Module items in the mobile nav (same family as the Log out button).
+   The modifier lets the menu scroll inside the viewport on short screens:
+   it ends at the bottom of the screen instead of 100vh below the top bar. */
+.app-shell__mobile-nav--modules {
+  bottom: 0;
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-bottom: 2rem;
+}
+
+.app-shell__mobile-modules {
+  flex-shrink: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.app-shell__mobile-module-btn {
+  width: 100%;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid transparent;
+  border-left: 3px solid transparent;
+  padding: 0.625rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: pointer;
+  transition: background 0.2s;
+  text-align: left;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-shell__mobile-module-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.app-shell__mobile-module-btn--active,
+.app-shell__mobile-module-btn--active:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-left-color: var(--color-primary-light);
+}
+
+.app-shell__mobile-module-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.app-shell__mobile-module-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.app-shell__mobile-module-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-shell__mobile-logout-wrap {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
 /* ── Main content ── */
 .app-shell__main {
   flex: 1;
