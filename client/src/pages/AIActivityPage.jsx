@@ -505,7 +505,7 @@ export default function AIActivityPage({ user = { role: 'Technician' } }) {
                     <TextField
                       id="animalIdInput"
                       label="Animal ID"
-                      placeholder="e.g. EM-1024"
+                      placeholder="e.g. 00001"
                       helperText="Enter the animal's ID (ear mark) and choose Find — the rest of the form opens once the animal is found."
                       value={animalId}
                       onChange={handleAnimalIdChange}
