@@ -41,9 +41,9 @@ export const ANIMAL_CONSTANTS = {
   GENDER_TO_API: { male: 'Male', female: 'Female' },
   CATEGORY_TO_API: {
     milking: 'Milking',
-    heifers: 'Heifers',
-    femaleCalf: 'Calf', // provisional — backend message was cut off; confirm via Section 3 test
-    male: 'Male',
+    heifers: 'Heifer',
+    femaleCalf: 'Cub',
+    male: 'Bull',
   },
   BIRTH_DATE_FORMAT: 'YYYY-MM-DD',
 };
