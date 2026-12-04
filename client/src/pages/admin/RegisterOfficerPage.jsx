@@ -196,11 +196,14 @@ export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout
         const userData = {
           fullname: form.fullName,
           username: form.username,
-          nic: form.nic,
+          nic: form.nicNumber.trim(),
           email: form.email,
           role: form.role,
           password: form.confirmPassword
         }
+
+        const response = await createUser(userData);
+        const user = response.user;
 
         // Success
         setCreatedOfficer({ id: response.id, name: response.name, nicNumber: response.nicNumber, username: response.username, role: response.role });

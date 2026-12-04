@@ -53,7 +53,17 @@ export default function AppShell({ children, user, onLogout }) {
               <span className={`app-shell__hamburger-line ${menuOpen ? 'app-shell__hamburger-line--open' : ''}`} />
               <span className={`app-shell__hamburger-line ${menuOpen ? 'app-shell__hamburger-line--open' : ''}`} />
             </button>
-            <span className="app-shell__system-name">Livestock Data Management System</span>
+            {/* <span className="app-shell__system-name">Livestock Data Management System</span> */}
+
+            <button
+              type="button"
+              className="app-shell__system-name"
+              onClick={() => { closeMenu(); navigate('/dashboard'); }}
+              aria-label="Go to home"
+            >
+              Livestock Data Management System
+            </button>
+
           </div>
           <nav className={`app-shell__nav ${menuOpen ? 'app-shell__nav--open' : ''}`}>
             <span className="app-shell__admin-name">{adminName}</span>
