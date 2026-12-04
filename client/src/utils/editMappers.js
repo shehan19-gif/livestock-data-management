@@ -35,9 +35,9 @@ const API_CATEGORY_TO_FORM_CATEGORY = {
 const API_GENDER_TO_FORM = { Male: 'male', Female: 'female' };
 const API_CATEGORY_TO_FORM_VALUE = {
   Milking: 'milking',
-  Heifers: 'heifers',
-  Calf: 'femaleCalves',
-  Male: 'male',
+  Heifer: 'heifers',
+  Cub: 'femaleCalves',
+  Bull: 'male',
 };
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -241,9 +241,9 @@ export const GENDER_LABELS = { Male: 'Male', Female: 'Female' };
 
 export const CATEGORY_LABELS = {
   Milking: 'Milking cow',
-  Heifers: 'Heifers',
-  Calf: 'Female calf (under a year old)',
-  Male: 'Male animals',
+  Heifer: 'Heifers',
+  Cub: 'Female calf (under a year old)',
+  Bull: 'Male animals',
 };
 
 export function breedLabel(breed, breedDetail) {
