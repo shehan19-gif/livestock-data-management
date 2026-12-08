@@ -19,21 +19,21 @@ const {
 const router = express.Router();
 
 // AI Register
-router.post("/create", auth, role("Technician"), createAI);
-router.get("/", auth, role("Technician"), getAllAI);
-router.get("/animal/:animalId", auth, role("Technician"), getAIByAnimal);
-router.get("/:id", auth, role("Technician"), getAIById);
-router.put("/:id", auth, role("Technician"), updateAI);
-router.delete("/:id", auth, role("Technician"), deleteAI);
+router.post("/create", auth, role("Admin", "Technician"), createAI);
+router.get("/", auth, role("Admin", "Technician"), getAllAI);
+router.get("/animal/:animalId", auth, role("Admin", "Technician"), getAIByAnimal);
+router.get("/:id", auth, role("Admin", "Technician"), getAIById);
+router.put("/:id", auth, role("Admin", "Technician"), updateAI);
+router.delete("/:id", auth, role("Admin", "Technician"), deleteAI);
 
 // Pregnancy Test
-router.post("/pregnancy", auth, role("Technician"), createPregnancyTest);
-router.get("/pregnancy/:aiRegisteredId", auth, role("Technician"), getPregnancyTestByAI);
-router.put("/pregnancy/:id", auth, role("Technician"), updatePregnancyTest);
+router.post("/pregnancy", auth, role("Admin", "Technician"), createPregnancyTest);
+router.get("/pregnancy/:aiRegisteredId", auth, role("Admin", "Technician"), getPregnancyTestByAI);
+router.put("/pregnancy/:id", auth, role("Admin", "Technician"), updatePregnancyTest);
 
 // Birth
-router.post("/birth", auth, role("Technician"), createBirth);
-router.get("/birth/:aiRegisteredId", auth, role("Technician"), getBirthByAI);
-router.put("/birth/:id", auth, role("Technician"), updateBirth);
+router.post("/birth", auth, role("Admin", "Technician"), createBirth);
+router.get("/birth/:aiRegisteredId", auth, role("Admin", "Technician"), getBirthByAI);
+router.put("/birth/:id", auth, role("Admin", "Technician"), updateBirth);
 
 module.exports = router;
