@@ -17,6 +17,6 @@ router.get("/", auth, role("Admin", "Technician"), getAllFarmers);
 router.get("/search", auth, role("Admin", "Technician"), searchFarmers);
 router.get("/:id", auth, role("Admin", "Technician"), getFarmerById);
 router.put("/:id", auth, role("Admin", "Technician"), updateFarmer);
-router.delete("/:id", auth, role("Admin"), deleteFarmer);
+router.delete("/:id", auth, role("Admin", "Technician"), deleteFarmer);
 
 module.exports = router;
