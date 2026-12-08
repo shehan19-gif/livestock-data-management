@@ -13,12 +13,12 @@ const {
 
 const router = expresss.Router();
 
-router.post("/create", auth, role("Technician"), createAnimal);
-router.get("/", auth, role("Technician"), getAllAnimals);
-router.get("/farmer/:farmerId", auth, role("Technician"), getAnimalsByFarmer);
-router.get("/search", auth, role("Technician"), searchAnimals);
-router.get("/:id", auth, role("Technician"), getAnimalById);
-router.put("/:id", auth, role("Technician"), updateAnimal);
-router.delete("/:id", auth, role("Technician"), deleteAnimal);
+router.post("/create", auth, role("Admin", "Technician"), createAnimal);
+router.get("/", auth, role("Admin", "Technician"), getAllAnimals);
+router.get("/farmer/:farmerId", auth, role("Admin", "Technician"), getAnimalsByFarmer);
+router.get("/search", auth, role("Admin", "Technician"), searchAnimals);
+router.get("/:id", auth, role("Admin", "Technician"), getAnimalById);
+router.put("/:id", auth, role("Admin", "Technician"), updateAnimal);
+router.delete("/:id", auth, role("Admin", "Technician"), deleteAnimal);
 
 module.exports = router;
