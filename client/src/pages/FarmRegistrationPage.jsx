@@ -307,7 +307,7 @@ export default function FarmRegistrationPage({ user = { role: 'Technician' } }) 
                         inputMode="numeric"
                         min={0}
                         step={1}
-                        label={labels[cat]}
+                        label={BREED_LABELS[breed]}
                         aria-label={`${SPECIES_LABELS[species]}, ${catLabel(species, cat)}, ${BREED_LABELS[breed]}`}
                         value={counts[species][cat][breed]}
                         onChange={(e) => handleCountChange(species, cat, breed, e.target.value)}
