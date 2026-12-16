@@ -5,7 +5,7 @@ const User = require("../models/User");
 const createUser = async (req, res) => {
     try {
 
-        const { fullname, username, nic, password, role, email } = req.body;
+        const { fullname, username, nic, password, role, email, contactNumber } = req.body;
 
         // Validate input
         if (!fullname || !username || !nic || !password || !role || !email) {
@@ -51,6 +51,14 @@ const createUser = async (req, res) => {
             });
         }
 
+        // Validate phone number
+        if (contactNumber && !/^[0-9]{10}$/.test(contactNumber)) {
+            return res.status(400).json({
+                success: false,
+                message: "Contact number must be 10 digits."
+            });
+        }
+
         // Hash password
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
@@ -62,7 +70,8 @@ const createUser = async (req, res) => {
             nic,
             password: hashedPassword,
             role,
-            email
+            email,
+            contactNumber: contactNumber || null
         });
 
         return res.status(201).json({
@@ -74,7 +83,8 @@ const createUser = async (req, res) => {
                 username: user.username,
                 nic: user.nic,
                 role: user.role,
-                email: user.email
+                email: user.email,
+                contactNumber: user.contactNumber
             }
         });
 
@@ -142,7 +152,7 @@ const getUserById = async (req, res) => {
 const updateUser = async (req, res) => {
     try {
 
-        const { fullname, username, nic, password, role, email } = req.body;
+        const { fullname, username, nic, password, role, email, contactNumber } = req.body;
         const updateFields = {};
 
         const user = await User.findById(req.params.id);
@@ -175,6 +185,17 @@ const updateUser = async (req, res) => {
                 });
             }
             updateFields.username = username;
+        }
+
+        // Check contact number
+        if (contactNumber !== undefined && (contactNumber || null) !== (user.contactNumber ?? null)) {
+            if (contactNumber && !/^[0-9]{10}$/.test(contactNumber)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Contact number must be 10 digits."
+                });
+            }
+            updateFields.contactNumber = contactNumber || null;
         }
 
         // Update full name
