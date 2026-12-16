@@ -93,7 +93,7 @@ const getAllAnimals = async (req, res) => {
     try {
 
         const animals = await Animal.find()
-        .populate("farmerId", "farmerName farmRegnumber gsDivision")
+        .populate("farmerId", "farmerName farmRegNumber gsDivision")
         .populate("technicianId", "username role")
         .sort({ createdAt: -1 });
 
