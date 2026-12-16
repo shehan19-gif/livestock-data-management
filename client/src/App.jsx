@@ -4,6 +4,11 @@ import LoginPage from "./pages/LoginPage";
 import RegisterOfficerPage from "./pages/admin/RegisterOfficerPage";
 import UserManagementPage from "./pages/admin/UserManagementPage";
 import UserDetailPage from "./pages/admin/UserDetailPage";
+import PasswordResetRequestPage from "./pages/admin/PasswordResetRequestPage";
+import ManageFarmsPage from "./pages/manage/ManageFarmsPage";
+import FarmEditPage from "./pages/manage/FarmEditPage";
+import ManageAnimalsPage from "./pages/manage/ManageAnimalsPage";
+import AnimalEditPage from "./pages/manage/AnimalEditPage";
 import AppShell from "./components/layout/AppShell";
 import AuthLayout from "./components/layout/AuthLayout";
 import DashboardPage from "./pages/DashboardPage";
@@ -170,6 +175,17 @@ export default function App() {
           }
         />
 
+        <Route
+          path="/admin/users/:id/reset-password"
+          element={
+            <AdminRoute user={user}>
+              <AdminLayout user={user} onLogout={handleLogout}>
+                <PasswordResetRequestPage user={user} onLogout={handleLogout} />
+              </AdminLayout>
+            </AdminRoute>
+          }
+        />
+
         {/* Dashboard landing page — any authenticated user */}
         <Route
           path="/dashboard"
@@ -208,6 +224,50 @@ export default function App() {
             <ProtectedRoute user={user}>
               <AppShell user={user} onLogout={handleLogout}>
                 <AnimalRegistrationPage user={user} onLogout={handleLogout} />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/farms/manage"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <ManageFarmsPage user={user} onLogout={handleLogout} />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/farms/:id/edit"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <FarmEditPage user={user} onLogout={handleLogout} />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/animals/manage"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <ManageAnimalsPage user={user} onLogout={handleLogout} />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/animals/:id/edit"
+          element={
+            <ProtectedRoute user={user}>
+              <AppShell user={user} onLogout={handleLogout}>
+                <AnimalEditPage user={user} onLogout={handleLogout} />
               </AppShell>
             </ProtectedRoute>
           }

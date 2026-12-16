@@ -1,150 +1,150 @@
-﻿// TODO: replace with real API call (GET /users/ filtered by createdAt, or the dedicated report endpoint), mapping the response into this normalized shape.
-// When connecting the real API, confirm `createdAt` is returned. If it is not, this report cannot be built honestly and the backend needs to add it.
+// User Registration report.
+// Uses GET /api/reports/users?period=monthly&month=M&year=Y | ?period=yearly&year=Y
+// per Reports_API_Documentation.pdf (Reports API v1). Admin only.
+// Envelope: { reportTitle, period, periodType, totalRecords, generatedAt, columns[], data[] };
+// data[] already holds only the requested period. The report API does not return
+// full name, NIC number or contact number, so those fields are '—'.
+import { reportRequest } from './reportClient';
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_BY_NAME = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const COLOMBO_OFFSET_MS = (5 * 60 + 30) * 60 * 1000; // UTC+05:30
 
-const FORCE_ERROR = false;
-const ERROR_FILTER = { type: 'monthly', month: 9, year: 2026 };
-const FORCE_FORBIDDEN = false;
-
-const NAMES = [
-  'W. A. S. Perera', 'K. M. D. Silva', 'A. P. Fernando', 'R. T. Jayasinghe',
-  'S. L. Bandara', 'N. D. Karunaratne', 'P. R. Wickramasinghe', 'M. A. Rajapaksha',
-  'D. S. Weerasinghe', 'T. K. Gunasekara', 'H. M. Abeysekara', 'C. V. Madushanka',
-];
-
-function isBeforeDataStart(year) { return year < 2026; }
-function seededRandom(seed) {
-  let s = seed >>> 0;
-  return function () {
-    s = (s + 0x6D2B79F5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function daysInMonth(year, month) { return new Date(year, month, 0).getDate(); }
-function monthKey(year, month) { return year * 100 + (month || 0); }
+function daysInMonth(year, month) { return new Date(Date.UTC(year, month, 0)).getUTCDate(); }
 function pad2(n) { return String(n).padStart(2, '0'); }
+function monthFromName(name) { return MONTH_BY_NAME[String(name).slice(0, 3).toLowerCase()] || null; }
 
-function buildUser(i, year, month, rng, startOffset) {
-  const name = NAMES[i % NAMES.length] + (i >= NAMES.length ? ` ${i + 1}` : '');
-  const usernameBase = name.toLowerCase().replace(/[^a-z]/g, '').slice(0, 10) || 'user';
-  const username = `${usernameBase}${startOffset + i + 1}`;
-  const nicNumber = String(199000000000 + ((startOffset + i) * 137) % 1000000000).slice(0, 12).padStart(12, '0');
-  const contactNumber = '077' + String(1000000 + Math.floor(rng() * 8999999)).padStart(7, '0');
-  const email = rng() > 0.4 ? `${username}@vet.gov.lk` : null;
-  const role = i % 7 === 0 ? 'Admin' : 'Technician';
-  const hh = pad2(Math.floor(rng() * 24));
-  const mm = pad2(Math.floor(rng() * 60));
-  const dd = pad2(Math.floor(rng() * daysInMonth(year, month)) + 1);
-  const mmStr = pad2(month);
-  const createdAt = `${year}-${mmStr}-${dd}T${hh}:${mm}:00Z`;
-  return {
-    id: `u-${String(startOffset + i + 1).padStart(3, '0')}`,
-    name,
-    username,
-    nicNumber,
-    contactNumber,
-    email,
-    role,
-    createdAt,
-  };
+// Trailing time after a date: '' → {}; ', 08:30' / ' 08:30:15' / ' 8:30 PM' → { hh, mm }; else null.
+function parseTime(rest) {
+  const s = rest.trim().replace(/^,\s*/, '').replace(/^at\s+/i, '');
+  if (!s) return {};
+  const t = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*([ap])\.?m\.?)?$/i);
+  if (!t) return null;
+  let hh = Number(t[1]);
+  const mm = Number(t[2]);
+  if (t[3]) {
+    if (hh < 1 || hh > 12) return null;
+    hh = (hh % 12) + (t[3].toLowerCase() === 'p' ? 12 : 0);
+  }
+  return { hh, mm };
 }
 
-function derive(users, period, timeSeries) {
-  const byRole = [
-    { role: 'Technician', count: users.filter((u) => u.role === 'Technician').length },
-    { role: 'Admin', count: users.filter((u) => u.role === 'Admin').length },
-  ];
+// ASSUMED — date format not documented. The API returns formatted Asia/Colombo
+// date strings. Accepts ISO (with Z/offset → converted to Colombo time), numeric
+// DD/MM/YYYY (MM/DD/YYYY when the 2nd number > 12; for a monthly request a
+// day/month swap is used when only the swapped reading gives the requested
+// month), and textual months ("7 Dec 2026", "Dec 7, 2026"), each with an
+// optional time. Returns { year, month, day[, hh, mm] } or null; a date outside
+// the requested year is null (not placeable).
+function parseReportDate(value, period) {
+  if (value === undefined || value === null) return null;
+  const s = String(value).trim();
+  if (!s || s === '-' || /^not recorded$/i.test(s)) return null;
+
+  let p = null;
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i);
+  if (m) {
+    if (m[6]) {
+      const t = Date.parse(s);
+      if (Number.isNaN(t)) return null;
+      const d = new Date(t + COLOMBO_OFFSET_MS);
+      p = { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), hh: d.getUTCHours(), mm: d.getUTCMinutes() };
+    } else {
+      p = { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) };
+      if (m[4] !== undefined) { p.hh = Number(m[4]); p.mm = Number(m[5]); }
+    }
+  } else if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(.*)$/))) {
+    const a = Number(m[1]);
+    const b = Number(m[2]);
+    let day = b > 12 ? b : a;
+    let month = b > 12 ? a : b;
+    if (period && period.type === 'monthly' && month !== period.month && day === period.month) {
+      [day, month] = [month, day];
+    }
+    const time = parseTime(m[4]);
+    if (!time) return null;
+    p = { year: Number(m[3]), month, day, ...time };
+  } else if ((m = s.match(/^(\d{1,2})\s+([A-Za-z]+)\.?,?\s+(\d{4})(.*)$/))) {
+    const month = monthFromName(m[2]);
+    const time = parseTime(m[4]);
+    if (!month || !time) return null;
+    p = { year: Number(m[3]), month, day: Number(m[1]), ...time };
+  } else if ((m = s.match(/^([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})(.*)$/))) {
+    const month = monthFromName(m[1]);
+    const time = parseTime(m[4]);
+    if (!month || !time) return null;
+    p = { year: Number(m[3]), month, day: Number(m[2]), ...time };
+  }
+
+  if (!p) return null;
+  if (p.month < 1 || p.month > 12 || p.day < 1 || p.day > daysInMonth(p.year, p.month)) return null;
+  if (p.hh !== undefined && (p.hh > 23 || p.mm > 59)) return null;
+  if (period && p.year !== period.year) return null;
+  return p;
+}
+
+// Parsed date → ISO in Colombo time (noon when the value had no time).
+function toIso(p) {
+  const time = p.hh !== undefined ? `${pad2(p.hh)}:${pad2(p.mm)}` : '12:00';
+  return `${p.year}-${pad2(p.month)}-${pad2(p.day)}T${time}:00+05:30`;
+}
+
+function bucketIndex(p, type, month) {
+  if (!p) return -1;
+  if (type === 'monthly') return p.month === month ? p.day - 1 : -1;
+  return p.month - 1;
+}
+
+function emptySeries(type, month, year) {
+  return type === 'monthly'
+    ? Array.from({ length: daysInMonth(year, month) }, (_, i) => ({ label: String(i + 1), count: 0 }))
+    : MONTHS_SHORT.map((label) => ({ label, count: 0 }));
+}
+
+// Oldest first; rows without a date go last.
+function byIsoDate(x, y) { return (!x) - (!y) || (x < y ? -1 : x > y ? 1 : 0); }
+
+export async function getUserRegistrationReport({ type, month, year }) {
+  const y = Number(year);
+  const m = type === 'monthly' ? Number(month) : null;
+  const query = type === 'monthly' ? { period: 'monthly', month: m, year: y } : { period: 'yearly', year: y };
+  const url = `/reports/users?${new URLSearchParams(query)}`;
+
+  const body = await reportRequest(url);
+  if (!Array.isArray(body?.data)) throw new Error('Unexpected report response.');
+  const list = body.data;
+
+  const period = { type, month: m, year: y };
+  const parsed = list.map((r) => parseReportDate(r?.registeredDate, period));
+  const timeSeries = emptySeries(type, m, y);
+  let unplaced = 0;
+  parsed.forEach((p) => {
+    const idx = bucketIndex(p, type, m);
+    if (idx < 0 || !timeSeries[idx]) unplaced += 1;
+    else timeSeries[idx].count += 1;
+  });
+  console.log('[report-api-debug]', 'users', { url, totalRecords: body.totalRecords, rows: list.length, columns: body.columns, sampleRawDates: list.slice(0, 3).map((r) => r.registeredDate ?? r.aiDate), parsedSample: parsed.slice(0, 3), unplaced });
+
+  const users = list.map((r, i) => ({
+    id: `${r.no}-${r.username ?? ''}`,
+    username: r.username ?? '',
+    name: r.fullname || '—',
+    nicNumber: r.nic || '—',
+    contactNumber: r.contactNumber && r.contactNumber !== '-' ? r.contactNumber : '—',
+    email: r.email || null,
+    role: r.role ?? '',
+    createdAt: parsed[i] ? toIso(parsed[i]) : '',
+  }));
+  users.sort((a, b) => byIsoDate(a.createdAt, b.createdAt));
+
   return {
     period,
     totalUsers: users.length,
     timeSeries,
-    byRole,
+    byRole: [
+      { role: 'Technician', count: users.filter((u) => u.role === 'Technician').length },
+      { role: 'Admin', count: users.filter((u) => u.role === 'Admin').length },
+    ],
     users,
   };
-}
-
-function generateMonthly(year, month) {
-  const rng = seededRandom(monthKey(year, month) * 97 + 13);
-  const days = daysInMonth(year, month);
-  const total = 8 + Math.floor(rng() * 18);
-  const startOffset = (year * 1000 + month * 100) % 5000;
-  const users = [];
-  for (let i = 0; i < total; i++) {
-    users.push(buildUser(i, year, month, rng, startOffset));
-  }
-  users.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-  const perDay = new Array(days).fill(0);
-  users.forEach((u) => { const d = new Date(u.createdAt).getUTCDate(); if (d >= 1 && d <= days) perDay[d - 1] += 1; });
-  const timeSeries = perDay.map((c, i) => ({ label: String(i + 1), count: c }));
-  return derive(users, { type: 'monthly', month, year }, timeSeries);
-}
-
-function generateYearly(year) {
-  const rng = seededRandom(year * 997 + 7);
-  const monthlyCounts = [];
-  for (let m = 1; m <= 12; m++) {
-    monthlyCounts.push(5 + Math.floor(seededRandom(year * 100 + m)() * 12));
-  }
-  const startOffset = (year * 1000) % 5000;
-  const users = [];
-  let idx = 0;
-  for (let m = 1; m <= 12; m++) {
-    const c = monthlyCounts[m - 1];
-    for (let j = 0; j < c; j++) {
-      const subRng = seededRandom(year * 1000 + m * 31 + j);
-      const name = NAMES[(idx + j) % NAMES.length] + (idx + j >= NAMES.length ? ` ${idx + j + 1}` : '');
-      const usernameBase = name.toLowerCase().replace(/[^a-z]/g, '').slice(0, 10) || 'user';
-      const username = `${usernameBase}${startOffset + idx + j + 1}`;
-      const nicNumber = String(199000000000 + ((startOffset + idx + j) * 137) % 1000000000).slice(0, 12).padStart(12, '0');
-      const contactNumber = '077' + String(1000000 + Math.floor(subRng() * 8999999)).padStart(7, '0');
-      const email = subRng() > 0.4 ? `${username}@vet.gov.lk` : null;
-      const role = (idx + j) % 7 === 0 ? 'Admin' : 'Technician';
-      const day = 1 + Math.floor(subRng() * daysInMonth(year, m));
-      const hh = pad2(Math.floor(subRng() * 24));
-      const mm = pad2(Math.floor(subRng() * 60));
-      const createdAt = `${year}-${pad2(m)}-${pad2(day)}T${hh}:${mm}:00Z`;
-      users.push({
-        id: `u-${String(startOffset + idx + j + 1).padStart(3, '0')}`,
-        name,
-        username,
-        nicNumber,
-        contactNumber,
-        email,
-        role,
-        createdAt,
-      });
-    }
-    idx += c;
-  }
-  users.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-  const timeSeries = monthlyCounts.map((c, i) => ({ label: MONTHS_SHORT[i], count: c }));
-  return derive(users, { type: 'yearly', month: null, year }, timeSeries);
-}
-
-export async function getUserRegistrationReport({ type, month, year }) {
-  await new Promise((resolve) => setTimeout(resolve, 700));
-  if (FORCE_FORBIDDEN) {
-    throw { status: 403, message: 'You are not allowed to view this report.' };
-  }
-  if (FORCE_ERROR || (type === ERROR_FILTER.type && month === ERROR_FILTER.month && year === ERROR_FILTER.year)) {
-    throw { status: 500, message: 'Failed to load the user registration report. Please try again.' };
-  }
-  if (isBeforeDataStart(year)) {
-    const emptySeries = type === 'monthly'
-      ? Array.from({ length: daysInMonth(year, month) }, (_, i) => ({ label: String(i + 1), count: 0 }))
-      : MONTHS_SHORT.map((l) => ({ label: l, count: 0 }));
-    return {
-      period: { type, month: type === 'monthly' ? month : null, year },
-      totalUsers: 0,
-      timeSeries: emptySeries,
-      byRole: [{ role: 'Technician', count: 0 }, { role: 'Admin', count: 0 }],
-      users: [],
-    };
-  }
-  if (type === 'yearly') return generateYearly(year);
-  return generateMonthly(year, month);
 }

@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button';
 import Alert from '../../components/ui/Alert';
 import './RegisterOfficerPage.css';
 import {createUser} from '../../api/usersApi';
+import { normalizePhone } from '../../api/farmersApi';
 
 const INITIAL_FORM = {
   fullName: '',
@@ -69,9 +70,7 @@ function validate(form) {
   }
 
   // Contact number
-  if (!form.contactNumber.trim()) {
-    errors.contactNumber = 'Contact number is required.';
-  } else {
+  if (form.contactNumber.trim()) {
     const phoneRegex = /^(?:\+94|0)[1-9]\d{8}$/;
     if (!phoneRegex.test(form.contactNumber.trim())) {
       errors.contactNumber = 'Enter a valid Sri Lankan phone number (e.g. 0771234567 or +94771234567).';
@@ -197,6 +196,7 @@ export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout
           fullname: form.fullName,
           username: form.username,
           nic: form.nicNumber.trim(),
+          ...(form.contactNumber.trim() && { contactNumber: normalizePhone(form.contactNumber.trim()) }),
           email: form.email,
           role: form.role,
           password: form.confirmPassword
@@ -206,7 +206,7 @@ export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout
         const user = response.user;
 
         // Success
-        setCreatedOfficer({ id: response.id, name: response.name, nicNumber: response.nicNumber, username: response.username, role: response.role });
+        setCreatedOfficer({ id: user.id, name: user.fullname, nicNumber: user.nic, username: user.username, role: user.role });
         setSubmitStatus('success');
       } catch (err) {
         if (err.type === 'duplicate') {
@@ -340,7 +340,6 @@ export default function RegisterOfficerPage({ user = { role: 'Admin' }, onLogout
                   value={form.contactNumber}
                   onChange={handleChange}
                   error={errors.contactNumber}
-                  required
                   disabled={isSubmitting}
                 />
                 <TextField

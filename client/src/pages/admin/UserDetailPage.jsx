@@ -48,6 +48,10 @@ function validate(form) {
     errors.email = 'Enter a valid email address.';
   }
 
+  if (form.contactNumber.trim() && !/^\d{10}$/.test(form.contactNumber.trim())) {
+    errors.contactNumber = 'Enter a 10-digit phone number (e.g. 0771234567).';
+  }
+
   if (!form.role) {
     errors.role = 'Role is required.';
   }
@@ -74,7 +78,7 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
   const [notFound, setNotFound] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [form, setForm] = useState({ username: '', email: '', role: '' });
+  const [form, setForm] = useState({ username: '', email: '', contactNumber: '', role: '' });
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -134,6 +138,7 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
     if (form.username.trim() !== (account.username ?? '')) return true;
     if (form.email.trim() !== (account.email ?? '')) return true;
     if (!isSelf && form.role !== (account.role ?? '')) return true;
+    if (form.contactNumber.trim() !== (account.contactNumber ?? '')) return true;
     return false;
   }, [form, account, isSelf]);
 
@@ -170,6 +175,7 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
     setForm({
       username: account.username ?? '',
       email: account.email ?? '',
+      contactNumber: account.contactNumber ?? '',
       role: account.role ?? '',
     });
     setFieldErrors({});
@@ -199,6 +205,9 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
       }
       if (form.email.trim() !== (account.email ?? '')) {
         changed.email = form.email.trim();
+      }
+      if (form.contactNumber.trim() !== (account.contactNumber ?? '')) {
+        changed.contactNumber = form.contactNumber.trim();
       }
       if (!isSelf && form.role !== (account.role ?? '')) {
         changed.role = form.role;
@@ -337,6 +346,10 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
                   <dd className="user-detail__value">{account.email || '—'}</dd>
                 </div>
                 <div className="user-detail__field">
+                  <dt className="user-detail__label">Contact number</dt>
+                  <dd className="user-detail__value">{account.contactNumber || '—'}</dd>
+                </div>
+                <div className="user-detail__field">
                   <dt className="user-detail__label">Role</dt>
                   <dd className="user-detail__value">{account.role || '—'}</dd>
                 </div>
@@ -412,6 +425,17 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
                   onChange={handleChange}
                   error={fieldErrors.email}
                   required
+                  disabled={isSubmitting}
+                />
+                <TextField
+                  id="edit-contact"
+                  name="contactNumber"
+                  type="tel"
+                  label="Contact number (optional)"
+                  placeholder="e.g. 0771234567"
+                  value={form.contactNumber}
+                  onChange={handleChange}
+                  error={fieldErrors.contactNumber}
                   disabled={isSubmitting}
                 />
 

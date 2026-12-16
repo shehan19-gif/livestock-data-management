@@ -1,0 +1,504 @@
+/* ═══════════════════════════════════════════════════════════════
+   Manage Farms / Manage Animals — shared styles for the two list pages
+   and the two edit pages. Layout and look follow UserManagementPage
+   (header, Card, table → stacked cards on phones). Theme tokens only.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Page wrapper ── */
+.manage {
+  width: 100%;
+}
+
+.manage__container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ── Header ── */
+.manage__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-lg);
+}
+
+.manage__heading {
+  font-size: var(--fs-h1);
+  margin: 0;
+}
+
+.manage__subtext {
+  font-size: var(--fs-body);
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.manage__notice {
+  margin-bottom: var(--space-md);
+}
+
+/* ── Search ── */
+.manage__search {
+  max-width: 520px;
+  margin-bottom: var(--space-md);
+}
+
+/* ── List card ── */
+.manage__card {
+  padding: var(--space-sm) var(--space-lg) var(--space-lg);
+}
+
+.manage__status {
+  margin: 0;
+  padding: var(--space-lg) 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-body);
+}
+
+.manage__retry {
+  background: none;
+  border: none;
+  padding: 0 0.25rem;
+  font-family: var(--font-body);
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.manage__table-scroll {
+  overflow-x: auto;
+}
+
+.manage__more {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-md);
+}
+
+/* ── Table ── */
+.manage-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.manage-table thead th,
+.manage-table tbody th,
+.manage-table tbody td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.manage-table thead th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.manage-table__key-cell {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.manage-table__cell {
+  color: var(--color-text-primary);
+  font-size: var(--fs-body);
+}
+
+.manage-table__actions-head {
+  text-align: right;
+}
+
+.manage-table__actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.manage-table__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-md);
+}
+
+/* Text-style row actions (Details / Edit / Delete) with 44px touch targets. */
+.manage-table__action {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--color-primary);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.manage-table__action:hover {
+  text-decoration: underline;
+}
+
+.manage-table__action--danger {
+  color: var(--color-error);
+}
+
+/* Rows that span the table: details panel and delete confirmation */
+.manage-table__panel-cell {
+  padding: 0 0 var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ── Details panel ── */
+.manage-details {
+  margin-top: var(--space-xs);
+  padding: var(--space-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.manage-details__title {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  margin: 0 0 var(--space-sm);
+}
+
+.manage-details__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-sm) var(--space-lg);
+  margin: 0;
+}
+
+.manage-details__item {
+  min-width: 0;
+}
+
+.manage-details__item dt {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+}
+
+.manage-details__item dd {
+  margin: 0.125rem 0 0;
+  font-size: var(--fs-body);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.manage-details__counts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+/* Read-only counts tables inside the farm details panel */
+.manage-counts {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-body);
+}
+
+.manage-counts caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 0 0 var(--space-xs);
+  color: var(--color-text-primary);
+}
+
+.manage-counts th,
+.manage-counts td {
+  padding: 0.5rem 0.625rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.manage-counts thead th {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.manage-counts th[scope='row'],
+.manage-counts thead th:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+
+.manage-counts tfoot th,
+.manage-counts tfoot td {
+  border-bottom: none;
+  font-weight: 700;
+}
+
+/* ── Delete confirmation ── */
+.manage-confirm {
+  margin-top: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+  background: var(--color-error-bg);
+}
+
+.manage-confirm__text {
+  margin: 0 0 var(--space-md);
+  font-size: var(--fs-body);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.manage-confirm__error {
+  margin: 0 0 var(--space-md);
+  font-size: var(--fs-body);
+  color: var(--color-error);
+  font-weight: 500;
+}
+
+.manage-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.manage-confirm__delete {
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-error);
+  color: var(--color-surface);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.manage-confirm__delete:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Edit pages: info line, read-only fields, no-change note ── */
+.manage-edit__meta {
+  margin: 0 0 var(--space-md);
+  font-size: var(--fs-body);
+  color: var(--color-text-secondary);
+}
+
+.manage-edit__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-sm);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.manage-edit__note {
+  margin: 0 0 var(--space-md);
+}
+
+.manage-readonly {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.manage-readonly__label {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.manage-readonly__value {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-body);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.manage-readonly__hint {
+  font-size: var(--fs-caption);
+  color: var(--color-text-secondary);
+}
+
+/* ═══ Responsive ═══ */
+
+/* Compact phones */
+@media (max-width: 479px) {
+  .manage__container {
+    padding: 0 var(--space-sm);
+  }
+
+  .manage__heading {
+    font-size: 1.25rem;
+  }
+
+  .manage__card {
+    padding: var(--space-md) var(--space-md) var(--space-lg);
+  }
+}
+
+/* Large phones */
+@media (min-width: 480px) and (max-width: 767px) {
+  .manage__container {
+    padding: 0 var(--space-md);
+  }
+
+  .manage__heading {
+    font-size: 1.375rem;
+  }
+}
+
+/* Phones: table → stacked cards (no horizontal scroll) */
+@media (max-width: 767px) {
+  .manage__search {
+    max-width: none;
+  }
+
+  .manage__table-scroll {
+    overflow: visible;
+  }
+
+  .manage-table,
+  .manage-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .manage-table thead {
+    display: none;
+  }
+
+  .manage-table__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+    padding: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .manage-table tbody .manage-table__row:first-child {
+    margin-top: 0;
+  }
+
+  .manage-table thead th,
+  .manage-table tbody th,
+  .manage-table tbody td {
+    border-bottom: none;
+    padding: 0;
+    text-align: left;
+  }
+
+  /* The first cell is the card title — no label prefix. */
+  .manage-table__key-cell {
+    font-size: 1.0625rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .manage-table__cell {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .manage-table__cell::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+  }
+
+  .manage-table__actions-cell {
+    padding-top: 0.25rem;
+    border-top: 1px dashed var(--color-border);
+    white-space: normal;
+  }
+
+  .manage-table__actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--space-lg);
+  }
+
+  /* Details / confirm rows sit directly under their card. */
+  .manage-table__panel-row,
+  .manage-table__panel-cell {
+    display: block;
+    width: 100%;
+  }
+
+  .manage-table__panel-cell {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .manage-details,
+  .manage-confirm {
+    padding: var(--space-sm);
+  }
+
+  .manage-counts th,
+  .manage-counts td {
+    padding: 0.375rem 0.375rem;
+  }
+}
+
+/* Tablet and up */
+@media (min-width: 768px) {
+  .manage-details__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .manage-details__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .manage-details__counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

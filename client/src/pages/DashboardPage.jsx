@@ -6,6 +6,7 @@ import ModuleCard from '../components/ui/ModuleCard';
 import ActivityListItem from '../components/ui/ActivityListItem';
 import Alert from '../components/ui/Alert';
 import { MODULES } from '../config/modules';
+import { fetchDashboardData } from '../api/dashboardApi';
 import './DashboardPage.css';
 
 /**
@@ -17,62 +18,6 @@ import './DashboardPage.css';
  * into state, with a `loading` boolean driving skeleton placeholders.
  */
 
-/**
- * Simulated dashboard data fetch — replace with a real API call
- * (e.g. fetch('/api/dashboard')) when the backend is available.
- */
-function fetchDashboardData() {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        stats: [
-          { id: 'farms', label: 'Registered Farms', value: '128', trend: '+12 this month' },
-          { id: 'animals', label: 'Registered Animals', value: '1,204', trend: '+86 this month' },
-          { id: 'ai', label: 'AI Activities This Month', value: '54', trend: '+8 this month' },
-          { id: 'followups', label: 'Pending Follow-ups', value: '9', trend: 'Due this week' },
-        ],
-        recentActivity: [
-          {
-            id: 1,
-            action: 'Owner registered — K. G. Jayasundara (Anuradhapura)',
-            actor: 'Lakshan123',
-            time: '2 hours ago',
-          },
-          {
-            id: 2,
-            action: 'AI activity recorded for Animal #204',
-            actor: 'Dulanjana',
-            time: '4 hours ago',
-          },
-          {
-            id: 3,
-            action: 'Milk production recorded for Farm P-0114',
-            actor: 'Shehan',
-            time: 'Yesterday',
-          },
-          {
-            id: 4,
-            action: 'Owner record updated — W. M. Fernando',
-            actor: 'Charuka',
-            time: 'Yesterday',
-          },
-          {
-            id: 5,
-            action: 'Pregnancy test recorded for Animal #189',
-            actor: 'Lakshan123',
-            time: '2 days ago',
-          },
-          {
-            id: 6,
-            action: 'New officer account created — G. H. Perera',
-            actor: 'W. A. S. Perera',
-            time: '3 days ago',
-          },
-        ],
-      });
-    }, 900);
-  });
-}
 export default function DashboardPage({ user = { role: 'Technician' } }) {
   const navigate = useNavigate();
 
@@ -103,7 +48,7 @@ export default function DashboardPage({ user = { role: 'Technician' } }) {
     setLoading(true);
     setError('');
 
-    fetchDashboardData()
+    fetchDashboardData(user)
       .then((data) => {
         if (cancelled) return;
         setStats(data.stats);

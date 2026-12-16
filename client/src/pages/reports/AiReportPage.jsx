@@ -57,7 +57,8 @@ export default function AiReportPage({ user = {} }) {
       .then((res) => { if (ignore) return; setData(res); setIsLoading(false); })
       .catch((e) => {
         if (ignore) return;
-        if (e && (e.status === 401 || e.status === 403)) { window.location.assign('/login'); return; }
+        if (e && e.status === 403) { setError((e && e.message) || 'You do not have access to this report.'); setIsLoading(false); return; }
+        if (e && e.status === 401) { window.location.assign('/login'); return; }
         setError((e && e.message) || 'Unable to load the AI activity report. Please try again.');
         setIsLoading(false);
       });
