@@ -6,6 +6,7 @@ import Alert from '../../components/ui/Alert';
 import DeleteAccountConfirm from '../../components/ui/DeleteAccountConfirm';
 import useDeleteUser from './useDeleteUser';
 import * as usersApi from '../../api/usersApi';
+import * as authApi from '../../api/authApi';
 import './UserManagementPage.css';
 
 /**
@@ -40,6 +41,27 @@ function formatDate(value) {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+  });
+}
+
+// GET /auth/reset-requests → { success, data: [...] } (newest first); accept a bare array too.
+function extractResetRequests(body) {
+  const raw = body?.data ?? body;
+  return Array.isArray(raw) ? raw : [];
+}
+
+// Reset request time, shown in Sri Lanka time.
+function formatRequestedAt(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Asia/Colombo',
   });
 }
 
@@ -95,6 +117,52 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
       cancelled = true;
     };
   }, []);
+
+  // ----- Password reset requests: fetched on mount and every time the panel opens -----
+  const [resetRequests, setResetRequests] = useState(null);
+  const [resetLoading, setResetLoading] = useState(true);
+  const [resetError, setResetError] = useState('');
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetFetchKey, setResetFetchKey] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    setResetLoading(true);
+    setResetError('');
+
+    authApi
+      .getResetRequests()
+      .then((body) => {
+        if (cancelled) return;
+        setResetRequests(extractResetRequests(body));
+        setResetLoading(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setResetRequests(null);
+        setResetError(err.message || 'Unable to load password reset requests.');
+        setResetLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [resetFetchKey]);
+
+  const resetCount =
+    !resetLoading && !resetError && resetRequests ? resetRequests.length : null;
+
+  const knownUserIds = useMemo(
+    () => new Set(users.map((u) => String(pickId(u)))),
+    [users]
+  );
+
+  const toggleResetPanel = () => {
+    const next = !resetOpen;
+    setResetOpen(next);
+    if (next) setResetFetchKey((k) => k + 1);
+  };
 
   // ----- Derived: does the API actually give us createdAt? -----
   const hasCreatedAt = useMemo(
@@ -154,6 +222,7 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
               view or edit its details.
             </p>
           </div>
+          <div className="user-management__header-actions">
           <Button
             variant="primary"
             className="user-management__add-btn"
@@ -161,7 +230,149 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
           >
             + Add Technician
           </Button>
+          <Button
+            variant="primary"
+            className="reset-requests-btn"
+            onClick={toggleResetPanel}
+            aria-expanded={resetOpen}
+            aria-controls="reset-requests-panel"
+            aria-label={
+              resetCount === null
+                ? 'Password reset requests'
+                : `Password reset requests, ${resetCount} pending`
+            }
+          >
+            Password Reset Requests
+            {resetCount !== null && (
+              <span
+                className={`reset-requests-btn__count ${
+                  resetCount > 0
+                    ? 'reset-requests-btn__count--active'
+                    : 'reset-requests-btn__count--muted'
+                }`}
+                aria-hidden="true"
+              >
+                {resetCount}
+              </span>
+            )}
+          </Button>
+          </div>
         </div>
+
+        {/* ── Password reset requests panel (view only) ── */}
+        {resetOpen && (
+          <section
+            id="reset-requests-panel"
+            className="reset-requests"
+            aria-labelledby="reset-requests-title"
+          >
+            <Card className="user-management__card reset-requests__card">
+              <div className="reset-requests__head">
+                <h3 id="reset-requests-title" className="reset-requests__title">
+                  Password reset requests
+                </h3>
+                <Button
+                  variant="ghost"
+                  className="reset-requests__close"
+                  onClick={() => setResetOpen(false)}
+                >
+                  Close
+                </Button>
+              </div>
+
+              {resetLoading ? (
+                <p className="user-management__status" role="status" aria-live="polite">
+                  Loading requests…
+                </p>
+              ) : resetError ? (
+                <Alert variant="error" className="reset-requests__alert">
+                  {resetError}{' '}
+                  <button
+                    type="button"
+                    className="reset-requests__retry"
+                    onClick={() => setResetFetchKey((k) => k + 1)}
+                  >
+                    Try again
+                  </button>
+                </Alert>
+              ) : !resetRequests || resetRequests.length === 0 ? (
+                <p className="user-management__status" role="status">
+                  No password reset requests.
+                </p>
+              ) : (
+                <div className="user-management__table-scroll">
+                  <table className="users-table reset-requests__table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Username</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Requested on</th>
+                        <th scope="col" className="users-table__actions-head">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {resetRequests.map((r, i) => {
+                        const id = r?._id ?? r?.id;
+                        const linkable = id != null && knownUserIds.has(String(id));
+                        return (
+                          <tr key={id != null ? String(id) : `req-${i}`} className="users-table__row">
+                            <th
+                              scope="row"
+                              className="users-table__username-cell"
+                              data-label="Username"
+                            >
+                              {linkable ? (
+                                <Link
+                                  to={`/admin/users/${id}`}
+                                  className="users-table__username-link"
+                                >
+                                  {r.username || '—'}
+                                </Link>
+                              ) : (
+                                r.username || '—'
+                              )}
+                            </th>
+                            <td className="users-table__cell" data-label="Email">
+                              {r.email || '—'}
+                            </td>
+                            <td className="users-table__cell" data-label="Role">
+                              <span
+                                className={`role-badge role-badge--${
+                                  r.role === 'Admin' ? 'admin' : 'technician'
+                                }`}
+                              >
+                                {r.role || '—'}
+                              </span>
+                            </td>
+                            <td className="users-table__cell" data-label="Requested on">
+                              {formatRequestedAt(r.passwordResetRequestedAt)}
+                            </td>
+                            <td className="users-table__actions-cell">
+                              {id != null && (
+                                <a
+                                  href={`/admin/users/${encodeURIComponent(String(id))}/reset-password`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="users-table__view-link"
+                                  aria-label={`View password reset request for ${r.username || 'this account'} (opens in a new tab)`}
+                                >
+                                  View
+                                </a>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
+          </section>
+        )}
 
         {/* ── Notifications ── */}
         {successMessage && (

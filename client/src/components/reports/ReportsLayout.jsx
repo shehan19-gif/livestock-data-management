@@ -1,5 +1,6 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link } from 'react-router-dom';
+import '../ui/Button.css';
 import './ReportsLayout.css';
 
 const SECTIONS = [
@@ -16,12 +17,18 @@ export default function ReportsLayout({ children, user }) {
   return (
     <div className="reports">
       <div className="reports__container">
+        <div className="reports__header">
         <h2 className="reports__heading">Reports</h2>
+          <Link to="/dashboard" className="btn btn--secondary reports__dashboard-btn">
+            <span aria-hidden="true">&larr;</span> Dashboard
+          </Link>
+        </div>
         <nav className="reports__tabs" aria-label="Report sections">
           {tabs.map((s) => (
             <NavLink
               key={s.id}
               to={s.path}
+              replace
               className={({ isActive }) => `reports__tab${isActive ? ' reports__tab--active' : ''}`}
             >
               {s.label}

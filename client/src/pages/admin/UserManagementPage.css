@@ -375,3 +375,118 @@
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   PASSWORD RESET REQUESTS — header button + view-only details panel
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Header buttons: "+ Add Technician" and "Password Reset Requests" share one
+   row, same height and top edge. Phones: stacked, full width. */
+.user-management__header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+}
+
+.user-management__header-actions .user-management__add-btn,
+.user-management__header-actions .reset-requests-btn {
+  align-self: stretch;
+  width: 100%;
+}
+
+.reset-requests-btn .btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Count pill — readable on the green primary button */
+.reset-requests-btn__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-surface);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.reset-requests-btn__count--active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.reset-requests-btn__count--muted {
+  background: transparent;
+  color: var(--color-surface);
+}
+
+/* Panel */
+.reset-requests {
+  margin-bottom: var(--space-lg);
+}
+
+.reset-requests__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding-top: var(--space-sm);
+}
+
+.reset-requests__title {
+  font-size: var(--fs-h2);
+  margin: 0;
+}
+
+.reset-requests__alert {
+  margin-top: var(--space-md);
+}
+
+.reset-requests__retry {
+  background: none;
+  border: none;
+  padding: 0 0.25rem;
+  font-family: var(--font-body);
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+/* Long emails must wrap instead of widening the page on small phones. */
+.reset-requests__table .users-table__cell {
+  overflow-wrap: anywhere;
+}
+
+/* ── Phones: ≤767px — stacked request cards ── */
+@media (max-width: 767px) {
+  .reset-requests__table .users-table__cell {
+    min-width: 0;
+  }
+}
+
+/* ── Tablet and up: both buttons side by side on the right, vertically
+   centred on one row; they wrap (right-aligned) only if space runs out. ── */
+@media (min-width: 768px) {
+  .user-management__header-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-md);
+  }
+
+  .user-management__header-actions .user-management__add-btn,
+  .user-management__header-actions .reset-requests-btn {
+    align-self: center;
+    width: auto;
+  }
+}
