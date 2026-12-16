@@ -21,6 +21,12 @@ const userSchema = new mongoose.Schema({
         trim: true
     },
 
+    contactNumber: {
+        type: String,
+        trim: true,
+        default: null
+    },
+
     password: {
         type: String,
         required: true
