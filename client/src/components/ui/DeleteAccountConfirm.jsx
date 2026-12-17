@@ -26,10 +26,10 @@ export default function DeleteAccountConfirm({
     <div
       className={`delete-confirm ${className}`}
       role="alertdialog"
-      aria-label={`Delete ${username}'s account`}
+      aria-label={`Deactivate ${username}'s account`}
     >
       <p className="delete-confirm__message">
-        Delete <strong>{username}</strong>&rsquo;s account? This cannot be undone.
+        Deactivate <strong>{username}</strong>&rsquo;s account? They will no longer be able to log in. The records they created are kept.
       </p>
 
       {error && (
@@ -48,9 +48,9 @@ export default function DeleteAccountConfirm({
           className="delete-confirm__delete-btn"
           onClick={onConfirm}
           loading={deleting}
-          loadingText="Deleting…"
+          loadingText="Deactivating…"
         >
-          Delete
+          Deactivate
         </Button>
       </div>
     </div>

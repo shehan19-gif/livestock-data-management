@@ -87,7 +87,7 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
   // ----- Success message handed over from the detail page's delete -----
   useEffect(() => {
     if (location.state?.deletedUsername) {
-      setSuccessMessage(`${location.state.deletedUsername}'s account was deleted.`);
+      setSuccessMessage(`${location.state.deletedUsername}'s account was deactivated.`);
       // Clear the history state so a refresh doesn't re-show the message.
       navigate(location.pathname, { replace: true });
     }
@@ -198,16 +198,33 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
   }, [users, hasCreatedAt]);
 
   // ----- Handlers -----
-  const handleConfirmDelete = useCallback(async () => {
+   const handleConfirmDelete = useCallback(async () => {
     const gone = await deleteFlow.confirmDelete();
     if (!gone) return;
 
     const goneId = String(pickId(gone));
-    setUsers((prev) => prev.filter((u) => String(pickId(u)) !== goneId));
-    setSuccessMessage(`${gone.username}'s account was deleted.`);
+    setUsers((prev) =>
+      prev.map((u) => (String(pickId(u)) === goneId ? { ...u, isActive: false } : u))
+    );
+    setSuccessMessage(`${gone.username}'s account was deactivated.`);
   }, [deleteFlow]);
 
-  const columnsCount = hasCreatedAt ? 5 : 4;
+  const handleReactivate = useCallback(async (u) => {
+    setError('');
+    setSuccessMessage('');
+    try {
+      await usersApi.reactivateUser(pickId(u));
+      const id = String(pickId(u));
+      setUsers((prev) =>
+        prev.map((x) => (String(pickId(x)) === id ? { ...x, isActive: true } : x))
+      );
+      setSuccessMessage(`${u.username}'s account was reactivated.`);
+    } catch (err) {
+      setError(err.message || 'Unable to reactivate this account.');
+    }
+  }, []);
+
+  const columnsCount = hasCreatedAt ? 6 : 5;
 
 
   return (
@@ -404,6 +421,7 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
                     <th scope="col">Username</th>
                     <th scope="col">Email</th>
                     <th scope="col">Role</th>
+                    <th scope="col">Status</th>
                     {hasCreatedAt && <th scope="col">Date Added</th>}
                     <th scope="col" className="users-table__actions-head">
                       Actions
@@ -446,6 +464,15 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
                               {u.role || '—'}
                             </span>
                           </td>
+                          <td className="users-table__cell" data-label="Status">
+                            <span
+                              className={`status-badge status-badge--${
+                                u.isActive === false ? 'inactive' : 'active'
+                              }`}
+                            >
+                              {u.isActive === false ? 'Inactive' : 'Active'}
+                            </span>
+                          </td>
                           {hasCreatedAt && (
                             <td className="users-table__cell" data-label="Date Added">
                               {formatDate(u.createdAt)}
@@ -463,10 +490,18 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
                                 type="button"
                                 className="users-table__delete users-table__delete--disabled"
                                 disabled
-                                aria-label="You can't delete your own account"
-                                title="You can't delete your own account"
+                                aria-label="You can't deactivate your own account"
+                                title="You can't deactivate your own account"
                               >
-                                Delete
+                                Deactivate
+                              </button>
+                            ) : u.isActive === false ? (
+                              <button
+                                type="button"
+                                className="users-table__view-link"
+                                onClick={() => handleReactivate(u)}
+                              >
+                                Reactivate
                               </button>
                             ) : (
                               <button
@@ -474,7 +509,7 @@ export default function UserManagementPage({ user: currentUser = {}, onLogout })
                                 className="users-table__delete"
                                 onClick={() => deleteFlow.openConfirm(u)}
                               >
-                                Delete
+                                Deactivate
                               </button>
                             )}
                           </td>

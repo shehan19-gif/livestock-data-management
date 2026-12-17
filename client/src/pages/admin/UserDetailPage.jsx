@@ -258,6 +258,18 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
     }
   }, [deleteFlow, navigate]);
 
+  
+  const handleReactivate = useCallback(async () => {
+    setServerError('');
+    try {
+      await usersApi.reactivateUser(pickId(account));
+      setAccount((prev) => ({ ...prev, isActive: true }));
+      setSaveSuccess('Account reactivated.');
+    } catch (err) {
+      setServerError(err.message || 'Unable to reactivate this account.');
+    }
+  }, [account]);
+
 
   // ----- Back link shared by the loading/error/not-found states -----
   const backLink = (
@@ -332,6 +344,12 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
           </Alert>
         )}
 
+        {serverError && !isEditing && (
+          <Alert variant="error" className="user-detail__notice">
+            {serverError}
+          </Alert>
+        )}
+
         <Card className="user-detail__card">
           {!isEditing ? (
             /* ── Read mode ── */
@@ -353,6 +371,12 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
                   <dt className="user-detail__label">Role</dt>
                   <dd className="user-detail__value">{account.role || '—'}</dd>
                 </div>
+                <div className="user-detail__field">
+                  <dt className="user-detail__label">Status</dt>
+                  <dd className="user-detail__value">
+                    {account.isActive === false ? 'Inactive' : 'Active'}
+                  </dd>
+                </div>
               </dl>
 
               <div className="user-detail__actions">
@@ -360,7 +384,11 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
                   Edit
                 </Button>
 
-                {isSelf ? (
+                {account.isActive === false ? (
+                  <Button variant="secondary" onClick={handleReactivate}>
+                    Reactivate Account
+                  </Button>
+                ) : isSelf ? (
                   <div className="user-detail__delete-block">
                     <Button
                       variant="secondary"
@@ -368,15 +396,15 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
                       disabled
                       aria-disabled="true"
                       aria-describedby="user-detail-delete-self-note"
-                      title="You can't delete your own account"
+                      title="You can't deactivate your own account"
                     >
-                      Delete Account
+                      Deactivate Account
                     </Button>
                     <p
                       id="user-detail-delete-self-note"
                       className="user-detail__self-note"
                     >
-                      You can&rsquo;t delete your own account.
+                      You can&rsquo;t deactivate your own account.
                     </p>
                   </div>
                 ) : !deleteFlow.confirmingUser ? (
@@ -385,7 +413,7 @@ export default function UserDetailPage({ user: currentUser = {}, onLogout }) {
                     className="user-detail__delete-btn"
                     onClick={() => deleteFlow.openConfirm(account)}
                   >
-                    Delete Account
+                    Deactivate Account
                   </Button>
                 ) : null}
               </div>
