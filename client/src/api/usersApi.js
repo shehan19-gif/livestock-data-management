@@ -34,3 +34,7 @@ export const updateUser = (id, changedFields) =>
 // DELETE /users/delete/:id
 export const deleteUser = (id) =>
   apiRequest(`/users/delete/${id}`, { method: 'DELETE' });
+
+// PATCH /users/reactivate/:id
+export const reactivateUser = (id) =>
+  apiRequest(`/users/reactivate/${id}`, { method: 'PATCH' });

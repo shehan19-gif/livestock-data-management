@@ -71,8 +71,8 @@ export default function useDeleteUser(currentUserId) {
 
       setError(
         err.status === 403
-          ? "You can't delete your own account."
-          : err.message || 'Unable to delete this account. Please try again.'
+          ? "You can't deactivate your own account."
+          : err.message || 'Unable to deactivate this account. Please try again.'
       );
       return null;
     }
