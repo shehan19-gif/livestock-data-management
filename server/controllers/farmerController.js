@@ -1,5 +1,7 @@
 const bcrypt = require("bcryptjs");
 const Farm = require("../models/Farm");
+const Animal = require("../models/Animal");
+const Issue = require("../models/Issue");
 
 // Create farmer
 const createFarmer = async (req, res) => {
@@ -279,6 +281,16 @@ const deleteFarmer = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "Farmer not found."
+            });
+        }
+
+        const animalCount = await Animal.countDocuments({ farmerId: farmer._id });
+        const issueCount  = await Issue.countDocuments({ farmerId: farmer._id });
+        
+        if (animalCount > 0 || issueCount > 0) {
+            return res.status(409).json({
+                success: false,
+                message: `This farm still has ${animalCount} animal(s) and ${issueCount} issue record(s). Delete them first.`
             });
         }
 
