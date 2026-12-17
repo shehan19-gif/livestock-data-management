@@ -64,7 +64,18 @@ const userSchema = new mongoose.Schema({
     lastActive: {
         type: Date,
         default: null
+    },
+
+    isActive: {
+        type: Boolean,
+        default: true
+    },
+
+    deactivatedAt: {
+        type: Date,
+        default: null
     }
+
  }, { timestamps: true });
 
  module.exports = mongoose.model("User", userSchema);

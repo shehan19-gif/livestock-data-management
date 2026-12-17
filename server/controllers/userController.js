@@ -303,11 +303,37 @@ const deleteUser = async (req, res) => {
             });
         }
 
-        await user.deleteOne();
+        /* await user.deleteOne();
 
         return res.status(200).json({
             success: true,
             message: "User deleted successfully."
+        }); */
+
+        // Never deactivate the last active Admin
+        if (user.role === "Admin") {
+            const activeAdmins = await User.countDocuments({
+                role: "Admin",
+                isActive: { $ne: false }
+            });
+            if (activeAdmins <= 1) {
+                return res.status(409).json({
+                    success: false,
+                    message: "The last active administrator cannot be deactivated."
+                });
+            }
+        }
+
+        user.isActive = false;
+        user.deactivatedAt = new Date();
+        user.refreshToken = null;
+        user.lastActive = null;
+        user.passwordResetRequested = false;
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "User deactivated successfully."
         });
 
     } catch (err) {
@@ -321,4 +347,30 @@ const deleteUser = async (req, res) => {
     }
 };
 
-module.exports = { createUser, getAllUsers, getUserById, updateUser, deleteUser };
+// Reactivate a deactivated user
+const reactivateUser = async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({ success: false, message: "User not found." });
+        }
+
+        user.isActive = true;
+        user.deactivatedAt = null;
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "User reactivated successfully."
+        });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({
+            success: false,
+            message: "Server error while reactivating user."
+        });
+    }
+};
+
+module.exports = { createUser, getAllUsers, getUserById, updateUser, deleteUser, reactivateUser };
