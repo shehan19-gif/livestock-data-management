@@ -1,5 +1,8 @@
 const Animal = require("../models/Animal");
 const Farm = require("../models/Farm");
+const AIRegister = require("../models/AIRegister");
+const PregnancyTest = require("../models/PregnancyTest");
+const Birth = require("../models/Birth");
 
 // Create animal
 const createAnimal = async (req, res) => {
@@ -223,7 +226,7 @@ const searchAnimals = async (req, res) => {
     } catch (err) {
 
         console.error(err);
-        return res.sratus(500).json({
+        return res.status(500).json({
             success: false,
             message: "Server error while searching animals."
         });
@@ -313,6 +316,9 @@ const deleteAnimal = async (req, res) => {
             });
         }
 
+        await PregnancyTest.deleteMany({ animalId: animal._id });
+        await Birth.deleteMany({ animalId: animal._id });
+        await AIRegister.deleteMany({ animalId: animal._id });
         await animal.deleteOne();
 
         return res.status(200).json({
