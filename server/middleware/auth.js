@@ -28,6 +28,15 @@ const auth = async (req, res, next) => {
 
                 if (!user) return res.status(401).json({ message: "User not found." });
 
+                if (user.isActive === false) {
+                    res.clearCookie("accessToken");
+                    res.clearCookie("refreshToken");
+                    return res.status(401).json({
+                        success: false,
+                        message: "This account has been deactivated."
+                    });
+                }
+
                 const now = Date.now();
                 const lastActive = new Date(user.lastActive).getTime();
                 const inactive = now - lastActive;
@@ -100,6 +109,15 @@ const auth = async (req, res, next) => {
             return res.status(401).json({
                 success: false,
                 message: "Invalid session. Please log in again."
+            });
+        }
+
+        if (user.isActive === false) {
+            res.clearCookie("accessToken");
+            res.clearCookie("refreshToken");
+            return res.status(401).json({
+                success: false,
+                message: "This account has been deactivated."
             });
         }
 

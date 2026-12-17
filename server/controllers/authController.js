@@ -101,6 +101,14 @@ const login = async (req, res) => {
             });
         }
 
+        // Prevent deactivated accounts log in
+        if (user.isActive === false) {
+            return res.status(403).json({
+                success: false,
+                message: "This account has been deactivated. Please contact the administrator."
+            });
+        }
+
         // Generate tokens
         const { accessToken, refreshToken } = generateTokens(user._id, user.role);
 
@@ -182,6 +190,13 @@ const forgotPassword = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "No account found with this username."
+            });
+        }
+
+        if (officer.isActive === false) {
+            return res.status(403).json({
+                success: false,
+                message: "This account has been deactivated. Please contact the administrator."
             });
         }
 
