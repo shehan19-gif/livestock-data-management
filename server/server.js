@@ -45,6 +45,7 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/issues", issueRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/reports", reportRoutes);
+app.use('/api/search', require('./routes/searchRoutes'));
 
 app.get("/", (req, res) => {
     res.status(200).json({ message: "Welcome to Livestock Data Management System" });
