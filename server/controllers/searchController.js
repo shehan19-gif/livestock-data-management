@@ -2,7 +2,7 @@ const Farm = require("../models/Farm");
 const Animal = require("../models/Animal");
 const User = require("../models/User");
 
-const MIN_CHARS = 2;
+const MIN_CHARS = 1;
 const MAX_CHARS = 60;
 const DEFAULT_LIMIT = 5;
 const MAX_LIMIT = 10;
@@ -11,7 +11,14 @@ const MAX_LIMIT = 10;
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]]/g, '\\$&');
 
 // Any of these fields contain the text filter
-const anyField = (fields, rx) => ({ $or: fields.map((f) => ({ [f]: rx })) });
+const anyField = (fields, q) => {
+  const regex = escapeRegex(q);
+  return {
+    $or: fields.map((f) => ({
+      $expr: { $regexMatch: { input: { $toString: `$${f}` }, regex, options: 'i' } },
+    })),
+  };
+};
 
 const globalSearch = async (req, res) => {
     try {
@@ -20,7 +27,7 @@ const globalSearch = async (req, res) => {
         if (q.length < MIN_CHARS) {
             return res.status(400).json({
                 success: false,
-                message: `Enter at least ${MIN_CHARS} characters to search.`
+                message: 'Type something to search.'
             });
         }
 
@@ -33,24 +40,28 @@ const globalSearch = async (req, res) => {
 
         const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || DEFAULT_LIMIT, 1), MAX_LIMIT);
         const rx =  new RegExp(escapeRegex(q), "i");
-        const isAdmin = req.user.role === "Admin";
+        const isAdmin = req.user?.role === 'Admin';
 
-        const farmFilter = anyField(['farmerName', 'farmRegNumber', 'nicNumber', 'telephoneNumber', 'address', 'district', 'gsDivision', 'divisionalSecretariat'], rx);
-        const animalFilter = anyField(['earmark', 'name'], rx);
-        const userFilter = anyField(['username', 'email'], rx);
+        const farmFilter = anyField(
+            ['farmerName', 'farmRegNumber', 'nicNumber', 'telephoneNumber',
+            'address', 'district', 'gsDivision', 'divisionalSecretariat'],
+            q
+        );
+        const animalFilter = anyField(['earMark', 'name'], q);
+        const userFilter   = anyField(['username', 'email'], q);
 
         const [farms, farmTotal, animals, animalTotal, users, userTotal] = await Promise.all([
             Farm.find(farmFilter)
                 .sort({ createdAt: -1 }).limit(limit)
-                .populate("farmerId", "farmerName farmRegNumber")
+                // .populate("farmerId", "farmerName farmRegNumber")
                 .select("earMark name category breed farmerId")
                 .lean(),
             Farm.countDocuments(farmFilter),
 
             Animal.find(animalFilter)
                 .sort({ createdAt: -1 }).limit(limit)
-                .populate("farmerId", "farmerName farmRegNumber")
-                .select("earMark name category breed farmerId")
+                // .populate("farmerId", "farmerName farmRegNumber")
+                // .select("earMark name category breed farmerId")
                 .lean(),
             Animal.countDocuments(animalFilter),
 
@@ -59,6 +70,11 @@ const globalSearch = async (req, res) => {
 
             isAdmin ? User.countDocuments(userFilter) : 0
         ]);
+
+        // CHANGED: look up the owners of the matched animals ourselves
+        const farmRefs = animals.map((a) => a.farmerId || a.farmerId).filter(Boolean);
+        const owners = farmRefs.length ? await Farm.find({ _id: { $in: farmRefs } }).select('farmerName farmRegNumber').lean() : [];
+        const ownerById = new Map(owners.map((f) => [String(f._id), f]));
 
         const groups = [
             {
@@ -77,23 +93,27 @@ const globalSearch = async (req, res) => {
                 type: 'animal',
                 label: 'Animals',
                 total: animalTotal,
-                items: animals.map((a) => ({
-                    type: 'animal',
-                    id: String(a._id),
-                    earMark: a.earMark,
-                    farmRegNumber: a.farmerId?.farmRegNumber || null,
-                    title: `Ear mark ${a.earMark}${a.name ? ` — ${a.name}` : ''}`,
-                    subtitle: [a.category, a.breed, a.farmerId ? `${a.farmerId.farmerName} (${a.farmerId.farmRegNumber})` : null].filter(Boolean).join(' · ')
-                }))
+                items: animals.map((a) => {
+                    const owner = ownerById.get(String(a.farmId || a.farmerId));
+                    
+                    return { 
+                        type: 'animal',
+                        id: String(a._id),
+                        earMark: a.earMark,
+                        farmRegNumber: a.farmerId?.farmRegNumber || null,
+                        title: `Ear mark ${a.earMark}${a.name ? ` — ${a.name}` : ''}`,
+                        subtitle: [a.category, a.breed, a.farmerId ? `${a.farmerId.farmerName} (${a.farmerId.farmRegNumber})` : null].filter(Boolean).join(' · ')
+                    }
+                })
             },
             {
-                type:  'user',
+                type: 'user',
                 label: 'Users',
                 total: userTotal,
                 items: users.map((u) => ({
-                    type:     'user',
-                    id:       String(u._id),
-                    title:    u.username,
+                    type: 'user',
+                    id: String(u._id),
+                    title: u.username,
                     subtitle: `${u.role} · ${u.email}`
                 })),
             }
@@ -109,7 +129,10 @@ const globalSearch = async (req, res) => {
     } catch (err) {
 
         console.error(err);
-        return res.status(500).json({ success: false, message: 'Error while searching.' });
+        return res.status(500).json({
+            success: false,
+            message: `Error while searching: ${err.message}`
+        });
 
     }
 }
